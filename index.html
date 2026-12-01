@@ -112,92 +112,100 @@
     }
 
     /* ==========================================
-       Googleストリートビュー風の移動アイコン
+       奥行きのある透明な矢印のみの移動アイコン
        ========================================== */
     .sv-hotspot {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      perspective: 220px;
+      perspective: 180px;
       user-select: none;
+      background: transparent;
+      border: none;
     }
 
     .sv-arrow-plane {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 70%, rgba(255, 255, 255, 0.05) 100%);
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      box-shadow:
-        0 10px 20px rgba(0, 0, 0, 0.45),
-        inset 0 2px 6px rgba(255, 255, 255, 0.7);
-      transform: rotateX(55deg);
+      width: 52px;
+      height: 52px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      transform: rotateX(58deg);
       transform-style: preserve-3d;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.22s ease, filter 0.22s ease;
     }
 
     .sv-arrow-plane svg {
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       fill: none;
-      stroke: rgba(255, 255, 255, 0.95);
+      stroke: rgba(255, 255, 255, 0.72);
       stroke-width: 4.5;
       stroke-linecap: round;
       stroke-linejoin: round;
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
-      transition: transform 0.25s ease;
+      filter:
+        drop-shadow(0 6px 6px rgba(0, 0, 0, 0.65))
+        drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+      transition: transform 0.22s ease, stroke 0.22s ease, filter 0.22s ease;
     }
 
     .sv-hotspot:hover .sv-arrow-plane {
-      transform: rotateX(48deg) scale(1.16) translateY(-4px);
-      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.35) 75%, rgba(255, 255, 255, 0.1) 100%);
+      transform: rotateX(50deg) scale(1.18) translateY(-4px);
     }
 
-    /* 編集モード中のアイコン表示 */
-    body.edit-mode .sv-arrow-plane {
-      border: 2px dashed rgba(255, 255, 255, 0.9);
+    .sv-hotspot:hover .sv-arrow-plane svg {
+      stroke: rgba(255, 255, 255, 0.96);
+      filter:
+        drop-shadow(0 10px 10px rgba(0, 0, 0, 0.75))
+        drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
     }
 
-    /* 選択中の移動アイコン（強調表示） */
+    /* 編集モード中の視認補助（矢印の色のみ少し強調） */
+    body.edit-mode .sv-arrow-plane svg {
+      stroke: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 選択中の移動アイコン */
     .sv-hotspot.selected .sv-arrow-plane {
-      background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.85) 0%, rgba(245, 158, 11, 0.45) 75%, rgba(245, 158, 11, 0.2) 100%);
-      border: 3px solid #fef08a;
-      box-shadow:
-        0 0 22px rgba(245, 158, 11, 0.95),
-        inset 0 2px 8px rgba(255, 255, 255, 0.9);
-      transform: rotateX(45deg) scale(1.22);
+      transform: rotateX(48deg) scale(1.24) translateY(-5px);
+    }
+    .sv-hotspot.selected .sv-arrow-plane svg {
+      stroke: #fbbf24;
+      filter:
+        drop-shadow(0 0 12px rgba(251, 191, 36, 0.9))
+        drop-shadow(0 8px 8px rgba(0, 0, 0, 0.7));
     }
 
-    /* 保存前の「元の位置」を示すゴースト表示 */
+    /* 保存前の「元の位置」を示すゴースト矢印 */
     .sv-hotspot.ghost {
       pointer-events: none;
-      opacity: 0.38;
+      opacity: 0.35;
     }
-    .sv-hotspot.ghost .sv-arrow-plane {
-      border: 2px dotted #ef4444;
-      background: rgba(239, 68, 68, 0.15);
+    .sv-hotspot.ghost .sv-arrow-plane svg {
+      stroke: #f87171;
+      stroke-dasharray: 4 4;
     }
 
     /* ラベル表示 */
     .sv-label {
-      margin-top: -6px;
-      padding: 3px 10px;
-      border-radius: 12px;
-      background: rgba(20, 20, 20, 0.78);
+      margin-top: -4px;
+      padding: 2px 9px;
+      border-radius: 10px;
+      background: rgba(15, 15, 15, 0.72);
       backdrop-filter: blur(4px);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(3px);
       transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
     }
@@ -229,50 +237,122 @@
 <div id="panorama"></div>
 
 <script>
-  const STORAGE_KEY = 'panorama_hotspots_v1';
+  const STORAGE_KEY = 'panorama_hotspots_v2';
 
-  // 初期シーン・ホットスポット定義
+  // 初期シーン・ホットスポット定義（ご提示の座標＋対角線上の戻る配置）
   const defaultScenesData = {
     "scene66": {
       "title": "66",
       "panorama": "66.jpg",
       "hotSpots": [
-        { "id": "hs_66_to_68",  "pitch": -15, "yaw": -36, "sceneId": "scene68",  "label": "68 へ移動" },
-        { "id": "hs_66_to_200", "pitch": -15, "yaw": -12, "sceneId": "scene200", "label": "200 へ移動" },
-        { "id": "hs_66_to_201", "pitch": -15, "yaw": 12,  "sceneId": "scene201", "label": "201 へ移動" },
-        { "id": "hs_66_to_203", "pitch": -15, "yaw": 36,  "sceneId": "scene203", "label": "203 へ移動" }
+        {
+          "id": "hs_66_to_68",
+          "pitch": -17.5,
+          "yaw": -141.3,
+          "sceneId": "scene68",
+          "label": "68 へ移動"
+        },
+        {
+          "id": "hs_66_to_200",
+          "pitch": -11.4,
+          "yaw": -29.9,
+          "sceneId": "scene200",
+          "label": "200 へ移動"
+        },
+        {
+          "id": "hs_66_to_201",
+          "pitch": -16.2,
+          "yaw": 140.1,
+          "sceneId": "scene201",
+          "label": "201 へ移動"
+        },
+        {
+          "id": "hs_66_to_203",
+          "pitch": -12.7,
+          "yaw": 43.8,
+          "sceneId": "scene203",
+          "label": "203 へ移動"
+        }
       ]
     },
     "scene68": {
       "title": "68",
       "panorama": "68.jpg",
       "hotSpots": [
-        { "id": "hs_68_to_201", "pitch": -15, "yaw": 0,   "sceneId": "scene201", "label": "201 へ移動" },
-        { "id": "hs_68_to_66",  "pitch": -15, "yaw": 180, "sceneId": "scene66",  "label": "66 へ戻る" }
+        {
+          "id": "hs_68_to_201",
+          "pitch": -9,
+          "yaw": 92.4,
+          "sceneId": "scene201",
+          "label": "201 へ移動"
+        },
+        {
+          "id": "hs_68_to_66",
+          "pitch": -17.5,
+          "yaw": 38.7,
+          "sceneId": "scene66",
+          "label": "66 へ戻る"
+        }
       ]
     },
     "scene200": {
       "title": "200",
       "panorama": "200.jpg",
       "hotSpots": [
-        { "id": "hs_200_to_203", "pitch": -15, "yaw": 0,   "sceneId": "scene203", "label": "203 へ移動" },
-        { "id": "hs_200_to_66",  "pitch": -15, "yaw": 180, "sceneId": "scene66",  "label": "66 へ戻る" }
+        {
+          "id": "hs_200_to_203",
+          "pitch": -16.3,
+          "yaw": 94.2,
+          "sceneId": "scene203",
+          "label": "203 へ移動"
+        },
+        {
+          "id": "hs_200_to_66",
+          "pitch": -11.4,
+          "yaw": 150.1,
+          "sceneId": "scene66",
+          "label": "66 へ戻る"
+        }
       ]
     },
     "scene201": {
       "title": "201",
       "panorama": "201.jpg",
       "hotSpots": [
-        { "id": "hs_201_to_66", "pitch": -15, "yaw": -12, "sceneId": "scene66", "label": "66 へ戻る" },
-        { "id": "hs_201_to_68", "pitch": -15, "yaw": 168, "sceneId": "scene68", "label": "68 へ戻る" }
+        {
+          "id": "hs_201_to_66",
+          "pitch": -16.2,
+          "yaw": -39.9,
+          "sceneId": "scene66",
+          "label": "66 へ戻る"
+        },
+        {
+          "id": "hs_201_to_68",
+          "pitch": -9,
+          "yaw": -87.6,
+          "sceneId": "scene68",
+          "label": "68 へ戻る"
+        }
       ]
     },
     "scene203": {
       "title": "203",
       "panorama": "203.jpg",
       "hotSpots": [
-        { "id": "hs_203_to_66",  "pitch": -15, "yaw": -12, "sceneId": "scene66",  "label": "66 へ戻る" },
-        { "id": "hs_203_to_200", "pitch": -15, "yaw": 168, "sceneId": "scene200", "label": "200 へ戻る" }
+        {
+          "id": "hs_203_to_66",
+          "pitch": -12.7,
+          "yaw": -136.2,
+          "sceneId": "scene66",
+          "label": "66 へ戻る"
+        },
+        {
+          "id": "hs_203_to_200",
+          "pitch": -16.3,
+          "yaw": -85.8,
+          "sceneId": "scene200",
+          "label": "200 へ戻る"
+        }
       ]
     }
   };
@@ -293,18 +373,24 @@
   let scenesData = loadScenesData();
   let isEditMode = false;
   let selectedHotspotId = null;
-  let ghostIds = []; // 保存前の元の位置マーカーIDリスト
+  let ghostIds = [];
+
+  const arrowSvgMarkup = `
+    <svg viewBox="0 0 24 24">
+      <polyline points="5 15 12 8 19 15"></polyline>
+    </svg>
+  `;
 
   // ゴースト（元の位置の仮表示）を描画する関数
-  function createGhostHotspot(hotSpotDiv, args) {
+  function createGhostHotspot(hotSpotDiv) {
     hotSpotDiv.classList.add('sv-hotspot', 'ghost');
     const plane = document.createElement('div');
     plane.className = 'sv-arrow-plane';
-    plane.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"></polyline></svg>`;
+    plane.innerHTML = arrowSvgMarkup;
     hotSpotDiv.appendChild(plane);
   }
 
-  // ストリートビュー風移動アイコンの描画関数
+  // 奥行きのある透明な矢印のみの移動アイコンを描画する関数
   function createStreetViewHotspot(hotSpotDiv, args) {
     hotSpotDiv.classList.add('sv-hotspot');
     hotSpotDiv.dataset.hotspotId = args.id;
@@ -315,11 +401,7 @@
 
     const plane = document.createElement('div');
     plane.className = 'sv-arrow-plane';
-    plane.innerHTML = `
-      <svg viewBox="0 0 24 24">
-        <polyline points="6 15 12 9 18 15"></polyline>
-      </svg>
-    `;
+    plane.innerHTML = arrowSvgMarkup;
     hotSpotDiv.appendChild(plane);
 
     if (args.label) {
@@ -329,26 +411,18 @@
       hotSpotDiv.appendChild(label);
     }
 
-    // アイコンクリック時の処理
     hotSpotDiv.addEventListener('click', (e) => {
       e.stopPropagation();
 
       if (isEditMode) {
-        // 編集ON時：シーン移動せず、このアイコンを選択状態にする
-        if (selectedHotspotId === args.id) {
-          selectedHotspotId = null;
-        } else {
-          selectedHotspotId = args.id;
-        }
+        selectedHotspotId = (selectedHotspotId === args.id) ? null : args.id;
         updateSelectedVisuals();
       } else {
-        // 編集OFF時：通常通りシーン移動
         viewer.loadScene(args.targetSceneId, 'same', 'same');
       }
     });
   }
 
-  // 選択中アイコンの見た目（光る枠）を更新
   function updateSelectedVisuals() {
     document.querySelectorAll('.sv-hotspot').forEach((el) => {
       if (el.dataset.hotspotId === selectedHotspotId) {
@@ -359,13 +433,12 @@
     });
   }
 
-  // Pannellum用のホットスポットオブジェクトを生成
   function buildPannellumHotspot(hs) {
     return {
       "id": hs.id,
       "pitch": hs.pitch,
       "yaw": hs.yaw,
-      "type": "info", // クリック制御を自前で行うためinfoを使用
+      "type": "info",
       "createTooltipFunc": createStreetViewHotspot,
       "createTooltipArgs": {
         "id": hs.id,
@@ -375,7 +448,6 @@
     };
   }
 
-  // 初期ビューア構築用のscenesオブジェクト生成
   function buildInitialScenesConfig() {
     const configScenes = {};
     for (const [sceneKey, sceneObj] of Object.entries(scenesData)) {
@@ -392,7 +464,6 @@
     return configScenes;
   }
 
-  // ビューア初期化
   const viewer = pannellum.viewer('panorama', {
     "default": {
       "firstScene": "scene66",
@@ -404,14 +475,12 @@
     "scenes": buildInitialScenesConfig()
   });
 
-  // シーン切り替え時に選択状態やゴーストをクリア
   viewer.on('scenechange', () => {
     selectedHotspotId = null;
     clearGhosts();
     updateSelectedVisuals();
   });
 
-  // ゴースト（元の位置マーカー）をすべて削除
   function clearGhosts() {
     const currentScene = viewer.getScene();
     ghostIds.forEach((gid) => {
@@ -435,17 +504,12 @@
   });
 
   panoEl.addEventListener('mouseup', (e) => {
-    // 編集モードOFF、またはアイコン未選択なら何もしない
     if (!isEditMode || !selectedHotspotId) return;
-
-    // 移動アイコン自体やコントロールUI上のクリックは除外
     if (e.target.closest('.sv-hotspot') || e.target.closest('.pnlm-controls-container')) return;
 
-    // 5px以上動かした場合は視点回転のドラッグとみなして無視
     const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (moveDist > 5) return;
 
-    // クリックした画面位置からパノラマ座標 (pitch, yaw) を取得
     const coords = viewer.mouseEventToCoords(e);
     if (!coords) return;
 
@@ -457,7 +521,7 @@
 
     if (!targetHs) return;
 
-    // 元の位置に半透明ゴーストを表示（保存ボタンを押すと消える）
+    // 元の位置に半透明ゴーストを表示
     const ghostId = 'ghost_' + targetHs.id + '_' + Date.now();
     ghostIds.push(ghostId);
     viewer.addHotSpot({
@@ -468,18 +532,16 @@
       "createTooltipFunc": createGhostHotspot
     }, currentScene);
 
-    // データを新しい座標へ更新
     targetHs.pitch = newPitch;
     targetHs.yaw = newYaw;
 
-    // 古い位置のアイコンを削除し、新しい位置に再配置
     viewer.removeHotSpot(targetHs.id, currentScene);
     viewer.addHotSpot(buildPannellumHotspot(targetHs), currentScene);
     updateSelectedVisuals();
   });
 
   // ==========================================
-  // ボタン操作（編集ON/OFF・保存・コピー・初期化）
+  // ボタン操作
   // ==========================================
   const toggleEditBtn = document.getElementById('toggleEditBtn');
   const saveBtn = document.getElementById('saveBtn');
@@ -487,7 +549,6 @@
   const resetBtn = document.getElementById('resetBtn');
   const editorGuide = document.getElementById('editorGuide');
 
-  // 編集ON / OFF 切り替え
   toggleEditBtn.addEventListener('click', () => {
     isEditMode = !isEditMode;
 
@@ -512,7 +573,6 @@
     }
   });
 
-  // 保存ボタン：位置を固定し、元の位置マーカーを削除して保存
   saveBtn.addEventListener('click', () => {
     clearGhosts();
     selectedHotspotId = null;
@@ -530,7 +590,6 @@
     }
   });
 
-  // GitHub公開用の設定コードをコピー
   copyConfigBtn.addEventListener('click', () => {
     const codeText = `const defaultScenesData = ${JSON.stringify(scenesData, null, 2)};`;
     navigator.clipboard.writeText(codeText).then(() => {
@@ -542,7 +601,6 @@
     });
   });
 
-  // 初期位置に戻す
   resetBtn.addEventListener('click', () => {
     if (!confirm('保存した位置をすべて初期配置に戻しますか？')) return;
     localStorage.removeItem(STORAGE_KEY);
