@@ -259,7 +259,6 @@
       user-select: none;
     }
 
-    /* 正解済み（非表示状態）：通常時は完全に消し、編集中のみ薄く表示 */
     .quiz-hotspot.solved {
       display: none;
     }
@@ -509,8 +508,8 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v5';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v5';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v6';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v6';
 
   // デコ活データベースv.1.1に基づく全5問（水道・コピー機・エアコン・テレビ・ごみ箱）
   const quizzesData = {
@@ -571,32 +570,6 @@
     }
   };
 
-  // ご指定のシーン別クイズピン定義
-  // ・66：ごみ箱のみ
-  // ・200：エアコンのみ
-  // ・68：水道とエアコン
-  // ・201：テレビのみ
-  // ・203：コピー機のみ
-  const defaultSceneQuizPins = {
-    "scene66": [
-      { "id": "qz_66_trash",  "pitch": -14, "yaw": -85, "quizId": "trash",  "tag": "クイズ：ごみ箱" }
-    ],
-    "scene200": [
-      { "id": "qz_200_aircon","pitch": 20,  "yaw": 95,  "quizId": "aircon", "tag": "クイズ：エアコン" }
-    ],
-    "scene68": [
-      { "id": "qz_68_water",  "pitch": -8,  "yaw": 122, "quizId": "water",  "tag": "クイズ：水道" },
-      { "id": "qz_68_aircon", "pitch": 18,  "yaw": 42,  "quizId": "aircon", "tag": "クイズ：エアコン" }
-    ],
-    "scene201": [
-      { "id": "qz_201_tv",    "pitch": -5,  "yaw": 25,  "quizId": "tv",     "tag": "クイズ：テレビ" }
-    ],
-    "scene203": [
-      { "id": "qz_203_copier","pitch": -8,  "yaw": 5,   "quizId": "copier", "tag": "クイズ：コピー機" }
-    ]
-  };
-
-  // 初期移動ホットスポット定義（最新座標＋対角線上の戻る配置）
   const defaultScenesData = {
     "scene66": {
       "title": "66",
@@ -714,6 +687,61 @@
     }
   };
 
+  const defaultSceneQuizPins = {
+    "scene66": [
+      {
+        "id": "qz_66_trash",
+        "pitch": -21.9,
+        "yaw": -76.8,
+        "quizId": "trash",
+        "tag": "クイズ：ごみ箱"
+      }
+    ],
+    "scene200": [
+      {
+        "id": "qz_200_aircon",
+        "pitch": -0.1,
+        "yaw": -50.1,
+        "quizId": "aircon",
+        "tag": "クイズ：エアコン"
+      }
+    ],
+    "scene68": [
+      {
+        "id": "qz_68_water",
+        "pitch": -19.2,
+        "yaw": 149.9,
+        "quizId": "water",
+        "tag": "クイズ：水道"
+      },
+      {
+        "id": "qz_68_aircon",
+        "pitch": -15,
+        "yaw": -142.2,
+        "quizId": "aircon",
+        "tag": "クイズ：エアコン"
+      }
+    ],
+    "scene201": [
+      {
+        "id": "qz_201_tv",
+        "pitch": -5,
+        "yaw": 25,
+        "quizId": "tv",
+        "tag": "クイズ：テレビ"
+      }
+    ],
+    "scene203": [
+      {
+        "id": "qz_203_copier",
+        "pitch": -8,
+        "yaw": 5,
+        "quizId": "copier",
+        "tag": "クイズ：コピー機"
+      }
+    ]
+  };
+
   function loadStorage(key, fallbackObj) {
     try {
       const saved = localStorage.getItem(key);
@@ -727,7 +755,6 @@
   let scenesData = loadStorage(STORAGE_SCENES_KEY, defaultScenesData);
   let sceneQuizPins = loadStorage(STORAGE_QUIZ_KEY, defaultSceneQuizPins);
 
-  // 正解済みクイズID管理（airconが正解されると200と68の両方で非表示になる）
   const solvedQuizIds = new Set();
 
   let isEditMode = false;
@@ -746,13 +773,11 @@
   const progressBadge = document.getElementById('progressBadge');
 
   function syncSolvedQuizVisibility() {
-    // 画面上のクイズピンに対して正解済みクラスを反映
     document.querySelectorAll('.quiz-hotspot:not(.ghost)').forEach((el) => {
       const qid = el.dataset.quizId;
       el.classList.toggle('solved', solvedQuizIds.has(qid));
     });
 
-    // 全5種類（trash, aircon, water, tv, copier）の正解数を表示
     const totalKinds = Object.keys(quizzesData).length;
     progressBadge.textContent = `脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`;
   }
@@ -795,7 +820,6 @@
           quizVerdictEl.textContent = `正解！（${quiz.correct}）`;
           quizVerdictEl.className = 'quiz-verdict ok';
 
-          // 正解済みとして登録（airconの場合は200・68どちらで正解しても両方非表示になる）
           solvedQuizIds.add(quizId);
           syncSolvedQuizVisibility();
         } else {
@@ -891,7 +915,6 @@
     hotSpotDiv.dataset.quizPinId = args.id;
     hotSpotDiv.dataset.quizId = args.quizId;
 
-    // すでに正解済みのクイズ（例：airconを別シーンで正解済み）なら非表示クラスを付与
     if (solvedQuizIds.has(args.quizId)) {
       hotSpotDiv.classList.add('solved');
     }
@@ -1088,6 +1111,7 @@
     }
 
     updateSelectedVisuals();
+    syncSolvedQuizVisibility();
   });
 
   // ==========================================
