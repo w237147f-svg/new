@@ -468,7 +468,7 @@
 <body>
 
 <div class="top-left-hud">
-  <div id="sceneBadge" class="scene-badge">シーン: 66</div>
+  <div id="sceneBadge" class="scene-badge">シーン: 1056</div>
   <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 5 問</div>
 </div>
 
@@ -508,8 +508,8 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v6';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v6';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v7';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v7';
 
   // デコ活データベースv.1.1に基づく全5問（水道・コピー機・エアコン・テレビ・ごみ箱）
   const quizzesData = {
@@ -570,7 +570,181 @@
     }
   };
 
+  // 全シーン（1056〜1065 → 68 ⇔ 66/200/201/203）定義
   const defaultScenesData = {
+    "scene1056": {
+      "title": "1056",
+      "panorama": "GS__1056.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1056_to_1057",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1057",
+          "label": "1057 へ移動"
+        }
+      ]
+    },
+    "scene1057": {
+      "title": "1057",
+      "panorama": "GS__1057.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1057_to_1058",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1058",
+          "label": "1058 へ移動"
+        },
+        {
+          "id": "hs_1057_to_1056",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1056",
+          "label": "1056 へ戻る"
+        }
+      ]
+    },
+    "scene1058": {
+      "title": "1058",
+      "panorama": "GS__1058.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1058_to_1059",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1059",
+          "label": "1059 へ移動"
+        },
+        {
+          "id": "hs_1058_to_1057",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1057",
+          "label": "1057 へ戻る"
+        }
+      ]
+    },
+    "scene1059": {
+      "title": "1059",
+      "panorama": "GS__1059.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1059_to_1060",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1060",
+          "label": "1060 へ移動"
+        },
+        {
+          "id": "hs_1059_to_1058",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1058",
+          "label": "1058 へ戻る"
+        }
+      ]
+    },
+    "scene1060": {
+      "title": "1060",
+      "panorama": "GS__1060.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1060_to_1061",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1061",
+          "label": "1061 へ移動"
+        },
+        {
+          "id": "hs_1060_to_1059",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1059",
+          "label": "1059 へ戻る"
+        }
+      ]
+    },
+    "scene1061": {
+      "title": "1061",
+      "panorama": "GS__1061.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1061_to_1062",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1062",
+          "label": "1062 へ移動"
+        },
+        {
+          "id": "hs_1061_to_1060",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1060",
+          "label": "1060 へ戻る"
+        }
+      ]
+    },
+    "scene1062": {
+      "title": "1062",
+      "panorama": "GS__1062.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1062_to_1063",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1063",
+          "label": "1063 へ移動"
+        },
+        {
+          "id": "hs_1062_to_1061",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1061",
+          "label": "1061 へ戻る"
+        }
+      ]
+    },
+    "scene1063": {
+      "title": "1063",
+      "panorama": "GS__1063.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1063_to_1065",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene1065",
+          "label": "1065 へ移動"
+        },
+        {
+          "id": "hs_1063_to_1062",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1062",
+          "label": "1062 へ戻る"
+        }
+      ]
+    },
+    "scene1065": {
+      "title": "1065",
+      "panorama": "GS__1065.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1065_to_68",
+          "pitch": -15,
+          "yaw": 0,
+          "sceneId": "scene68",
+          "label": "68 へ移動"
+        },
+        {
+          "id": "hs_1065_to_1063",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1063",
+          "label": "1063 へ戻る"
+        }
+      ]
+    },
     "scene66": {
       "title": "66",
       "panorama": "66.jpg",
@@ -622,6 +796,13 @@
           "yaw": 38.7,
           "sceneId": "scene66",
           "label": "66 へ戻る"
+        },
+        {
+          "id": "hs_68_to_1065",
+          "pitch": -15,
+          "yaw": 180,
+          "sceneId": "scene1065",
+          "label": "1065 へ戻る"
         }
       ]
     },
@@ -1011,7 +1192,7 @@
 
   const viewer = pannellum.viewer('panorama', {
     "default": {
-      "firstScene": "scene66",
+      "firstScene": "scene1056",
       "autoLoad": true,
       "sceneFadeDuration": 700,
       "showControls": true,
