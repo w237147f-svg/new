@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 25 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 35 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v14';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v14';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v17';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v17';
 
-  // デコ活データベースを参考にした全25問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全35問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -787,6 +787,116 @@
       ],
       "correct": "C",
       "explanation": "屋外でのスマートムーブと、室内での省エネ・分別・節電などの行動をつなげることで、一日を通した脱炭素の効果が高まります。"
+    },
+    "q1041_tactile_door": {
+      "category": "デコ活クイズ｜点字ブロックとガラス入口（1041）",
+      "question": "点字ブロックが敷かれた回廊や建物入口を通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "点字ブロックの上に荷物や自転車・看板などを置かず、すべての人が安全に歩きやすい環境を保つ" },
+        { "key": "B", "text": "ガラス扉の開閉時、誰も通らないのにずっと開けっぱなしにして外気を出し入れする" },
+        { "key": "C", "text": "建物入口で出たごみをその場に置いていく" }
+      ],
+      "correct": "A",
+      "explanation": "歩きやすい歩行空間を維持することは、徒歩や公共交通を中心としたスマートムーブ（移動の工夫）の土台になります。また、ドアの開閉を最小限にすることも空調効率を高めます。"
+    },
+    "q1042_curved_steps_glass": {
+      "category": "デコ活クイズ｜扇形階段とガラス窓の回廊（1042）",
+      "question": "扇形の階段と大きなガラス面が並ぶ回廊で、室温やエネルギーを意識した行動としてもっともよいのはどれ？",
+      "choices": [
+        { "key": "A", "text": "ガラス窓から自然光が入る昼間は、照明のつけっぱなしを避けて必要な明るさに調整する" },
+        { "key": "B", "text": "階段の段差を使わず、いつも必要以上の動力や乗り物に頼る" },
+        { "key": "C", "text": "ガラス窓のそばで暑さや寒さを感じても、服装の工夫をせず空調だけに頼る" }
+      ],
+      "correct": "A",
+      "explanation": "自然光を活用しながら不要な照明を減らすこと（デコ活の節電・省エネ行動）は、ガラス張りの通路や施設でも効果的です。無理のない範囲で階段や服装の工夫も取り入れましょう。"
+    },
+    "q1043_arched_corridor": {
+      "category": "デコ活クイズ｜連続するアーチ回廊（1043）",
+      "question": "連続するアーチ天井の回廊を進むとき、飲料やごみに関して脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "外出先で飲み物を買うときは、マイボトルを持ち歩くか、リユース・リサイクルしやすい容器を選ぶ" },
+        { "key": "B", "text": "空き容器や落ち葉などのごみを回廊の隅に溜め込む" },
+        { "key": "C", "text": "飲み残しが入ったままの容器を分別せず捨てる" }
+      ],
+      "correct": "A",
+      "explanation": "マイボトルの利用（デコ活ID 43）や適切な分別・リサイクル（ID 51）は、日常のCO2排出削減とごみ減量に直結します。"
+    },
+    "q1044_ceiling_junction": {
+      "category": "デコ活クイズ｜回廊の分岐と天井照明（1044）",
+      "question": "複数の通路が交わる回廊の分岐点で、省エネ・脱炭素の観点からもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "ルートを迷って何度も同じ通路を行ったり来たりする" },
+        { "key": "B", "text": "目的の方向をあらかじめ確認してスムーズに移動し、使われないエリアの照明や設備の無駄を減らす" },
+        { "key": "C", "text": "回廊の照明スイッチをいたずらして何度もオン・オフを繰り返す" }
+      ],
+      "correct": "B",
+      "explanation": "計画的な移動と設備の適正利用は、エネルギーの無駄を抑える基本です。建物や敷地内の動線を上手に使いましょう。"
+    },
+    "q1045_brick_plaza_open": {
+      "category": "デコ活クイズ｜広いレンガ敷きの広場（1045）",
+      "question": "広々としたレンガ敷きの広場を歩くとき、脱炭素につながる行動としてもっともよいのはどれ？",
+      "choices": [
+        { "key": "A", "text": "広々とした屋外空間を活かして徒歩で移動し、車での短距離移動を減らす" },
+        { "key": "B", "text": "広場に落ちているごみや空き缶を見かけても、見て見ぬふりをして踏みつける" },
+        { "key": "C", "text": "広場に無断で車を乗り入れ、芝生や歩道を傷つける" }
+      ],
+      "correct": "A",
+      "explanation": "徒歩や自転車、公共交通機関を上手に使うスマートムーブは、日常のCO2削減に効果的です。気持ちよく歩ける広場空間を活かしましょう。"
+    },
+    "q1046_bench_clock_tree": {
+      "category": "デコ活クイズ｜時計塔・ベンチと木々のある広場（1046）",
+      "question": "ベンチや時計、樹木がある広場で休憩したり過ごしたりするとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "休憩中に買った飲食物のプラスチックごみや包装を、分別せずそのまま放置する" },
+        { "key": "B", "text": "木陰やベンチで心地よく休憩しながら、飲み物はマイボトルを活用し、ごみは持ち帰るか分別する" },
+        { "key": "C", "text": "ベンチの上に足を乗せたり、木の枝を引っ張ったりして傷つける" }
+      ],
+      "correct": "B",
+      "explanation": "マイボトルの活用（デコ活ID 43）やごみの分別・持ち帰り（ID 51）は、屋外での休憩シーンでも実践しやすい大切な脱炭素アクションです。"
+    },
+    "q1047_eaves_walkway": {
+      "category": "デコ活クイズ｜ひさしのある建物沿いの歩道（1047）",
+      "question": "建物に沿ってひさしが続く歩道を歩くとき、空調や省エネの観点からもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "ひさしや日よけがある場所でも、冷暖房の温度設定を極端にして室内の快適さを損なう" },
+        { "key": "B", "text": "ひさしのある歩道は日差しや雨を和らげるため、季節に合った服装（クールビズ・ウォームビズ）とあわせて快適に過ごす" },
+        { "key": "C", "text": "建物沿いの壁や窓ガラスに落書きをする" }
+      ],
+      "correct": "B",
+      "explanation": "クールビズ・ウォームビズ（デコ活ID 17・18・81・82）など、季節に応じた服装の工夫は冷暖房の負担を抑える有効な方法です。"
+    },
+    "q1048_sign_path_trees": {
+      "category": "デコ活クイズ｜案内板と並木道の分かれ道（1048）",
+      "question": "案内板と並木道がある分かれ道で、移動や環境保全に関して脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "目的地へのルートを確認し、徒歩や自転車・公共交通など環境負荷の少ない移動手段を選ぶ" },
+        { "key": "B", "text": "案内板を倒したり、並木道の植栽にごみを捨てたりする" },
+        { "key": "C", "text": "近い場所でも必ず車を使って移動する" }
+      ],
+      "correct": "A",
+      "explanation": "移動の工夫（スマートムーブ）では、徒歩・自転車・公共交通機関の選択がCO2削減につながります。案内表示を活用して効率よく移動しましょう。"
+    },
+    "q1049_stone_wall_steps": {
+      "category": "デコ活クイズ｜石積み花壇と階段・通路（1049）",
+      "question": "石積みの花壇や植栽と、階段・通路が並ぶエリアで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "花壇や植栽の緑を大切にしつつ、無理のない範囲で階段や徒歩を取り入れて体を動かす" },
+        { "key": "B", "text": "石積みの段差や花壇に、たばこの吸い殻やごみを捨て込む" },
+        { "key": "C", "text": "1段の段差でも必ず乗り物を使おうとする" }
+      ],
+      "correct": "A",
+      "explanation": "緑の保全と、無理のない階段利用・徒歩移動の組み合わせは、地域の環境保全と健康・脱炭素の両立につながります。"
+    },
+    "q1050_autumn_leaf_avenue": {
+      "category": "デコ活クイズ｜紅葉の木々と両側の回廊（1050）",
+      "question": "色づいた木々や並木、両側の回廊が続く通りを歩くとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "季節の自然を楽しみながら、徒歩や自転車などのエコな移動を日常に取り入れ、省エネ意識を続ける" },
+        { "key": "B", "text": "紅葉した木々の枝を折って持ち帰る" },
+        { "key": "C", "text": "通りすがりに使い捨て容器のごみを道端に捨てる" }
+      ],
+      "correct": "A",
+      "explanation": "自然環境を大切にしながら、徒歩・自転車の利用や省エネ・ごみの適正処理などのデコ活行動を日常的に続けることが、脱炭素社会の実現につながります。"
     }
   };
 
@@ -797,8 +907,8 @@
       "hotSpots": [
         {
           "id": "hs_1030_to_1031",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -13.1,
+          "yaw": 6,
           "sceneId": "scene1031",
           "label": "1031 へ移動"
         }
@@ -810,8 +920,8 @@
       "hotSpots": [
         {
           "id": "hs_1031_to_1032",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -13.1,
+          "yaw": 6.9,
           "sceneId": "scene1032",
           "label": "1032 へ移動"
         },
@@ -830,15 +940,15 @@
       "hotSpots": [
         {
           "id": "hs_1032_to_1033",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -11.7,
+          "yaw": 6.8,
           "sceneId": "scene1033",
           "label": "1033 へ移動"
         },
         {
           "id": "hs_1032_to_1031",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -13.8,
+          "yaw": -173,
           "sceneId": "scene1031",
           "label": "1031 へ戻る"
         }
@@ -850,15 +960,15 @@
       "hotSpots": [
         {
           "id": "hs_1033_to_1034",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -6.5,
+          "yaw": 7.6,
           "sceneId": "scene1034",
           "label": "1034 へ移動"
         },
         {
           "id": "hs_1033_to_1032",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -5.8,
+          "yaw": -172.2,
           "sceneId": "scene1032",
           "label": "1032 へ戻る"
         }
@@ -870,15 +980,15 @@
       "hotSpots": [
         {
           "id": "hs_1034_to_1035",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -4.9,
+          "yaw": 6.6,
           "sceneId": "scene1035",
           "label": "1035 へ移動"
         },
         {
           "id": "hs_1034_to_1033",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -4.8,
+          "yaw": -172.3,
           "sceneId": "scene1033",
           "label": "1033 へ戻る"
         }
@@ -890,15 +1000,15 @@
       "hotSpots": [
         {
           "id": "hs_1035_to_1036",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -6.9,
+          "yaw": -30.4,
           "sceneId": "scene1036",
           "label": "1036 へ移動"
         },
         {
           "id": "hs_1035_to_1034",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -2.7,
+          "yaw": -172.4,
           "sceneId": "scene1034",
           "label": "1034 へ戻る"
         }
@@ -910,15 +1020,15 @@
       "hotSpots": [
         {
           "id": "hs_1036_to_1037",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -3.8,
+          "yaw": 34.8,
           "sceneId": "scene1037",
           "label": "1037 へ移動"
         },
         {
           "id": "hs_1036_to_1035",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -5.9,
+          "yaw": 156,
           "sceneId": "scene1035",
           "label": "1035 へ戻る"
         }
@@ -930,15 +1040,15 @@
       "hotSpots": [
         {
           "id": "hs_1037_to_1038",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -4.1,
+          "yaw": 14.5,
           "sceneId": "scene1038",
           "label": "1038 へ移動"
         },
         {
           "id": "hs_1037_to_1036",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -2.7,
+          "yaw": -122.8,
           "sceneId": "scene1036",
           "label": "1036 へ戻る"
         }
@@ -950,15 +1060,15 @@
       "hotSpots": [
         {
           "id": "hs_1038_to_1040",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -6.3,
+          "yaw": -88,
           "sceneId": "scene1040",
           "label": "1040 へ移動"
         },
         {
           "id": "hs_1038_to_1037",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -3.8,
+          "yaw": -168.9,
           "sceneId": "scene1037",
           "label": "1037 へ戻る"
         }
@@ -969,18 +1079,218 @@
       "panorama": "GS__1040.JPG",
       "hotSpots": [
         {
-          "id": "hs_1040_to_1056",
+          "id": "hs_1040_to_1041",
+          "pitch": -13.1,
+          "yaw": 6,
+          "sceneId": "scene1041",
+          "label": "1041 へ移動"
+        },
+        {
+          "id": "hs_1040_to_1038",
+          "pitch": -7.9,
+          "yaw": 90.1,
+          "sceneId": "scene1038",
+          "label": "1038 へ戻る"
+        }
+      ]
+    },
+    "scene1041": {
+      "title": "1041",
+      "panorama": "GS__1041.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1041_to_1042",
+          "pitch": -13.1,
+          "yaw": 6.9,
+          "sceneId": "scene1042",
+          "label": "1042 へ移動"
+        },
+        {
+          "id": "hs_1041_to_1040",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1040",
+          "label": "1040 へ戻る"
+        }
+      ]
+    },
+    "scene1042": {
+      "title": "1042",
+      "panorama": "GS__1042.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1042_to_1043",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1043",
+          "label": "1043 へ移動"
+        },
+        {
+          "id": "hs_1042_to_1041",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1041",
+          "label": "1041 へ戻る"
+        }
+      ]
+    },
+    "scene1043": {
+      "title": "1043",
+      "panorama": "GS__1043.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1043_to_1044",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1044",
+          "label": "1044 へ移動"
+        },
+        {
+          "id": "hs_1043_to_1042",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1042",
+          "label": "1042 へ戻る"
+        }
+      ]
+    },
+    "scene1044": {
+      "title": "1044",
+      "panorama": "GS__1044.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1044_to_1045",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1045",
+          "label": "1045 へ移動"
+        },
+        {
+          "id": "hs_1044_to_1043",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1043",
+          "label": "1043 へ戻る"
+        }
+      ]
+    },
+    "scene1045": {
+      "title": "1045",
+      "panorama": "GS__1045.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1045_to_1046",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1046",
+          "label": "1046 へ移動"
+        },
+        {
+          "id": "hs_1045_to_1044",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1044",
+          "label": "1044 へ戻る"
+        }
+      ]
+    },
+    "scene1046": {
+      "title": "1046",
+      "panorama": "GS__1046.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1046_to_1047",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1047",
+          "label": "1047 へ移動"
+        },
+        {
+          "id": "hs_1046_to_1045",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1045",
+          "label": "1045 へ戻る"
+        }
+      ]
+    },
+    "scene1047": {
+      "title": "1047",
+      "panorama": "GS__1047.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1047_to_1048",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1048",
+          "label": "1048 へ移動"
+        },
+        {
+          "id": "hs_1047_to_1046",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1046",
+          "label": "1046 へ戻る"
+        }
+      ]
+    },
+    "scene1048": {
+      "title": "1048",
+      "panorama": "GS__1048.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1048_to_1049",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1049",
+          "label": "1049 へ移動"
+        },
+        {
+          "id": "hs_1048_to_1047",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1047",
+          "label": "1047 へ戻る"
+        }
+      ]
+    },
+    "scene1049": {
+      "title": "1049",
+      "panorama": "GS__1049.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1049_to_1050",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1050",
+          "label": "1050 へ移動"
+        },
+        {
+          "id": "hs_1049_to_1048",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1048",
+          "label": "1048 へ戻る"
+        }
+      ]
+    },
+    "scene1050": {
+      "title": "1050",
+      "panorama": "GS__1050.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1050_to_1056",
           "pitch": -14,
           "yaw": 0,
           "sceneId": "scene1056",
           "label": "1056 へ移動"
         },
         {
-          "id": "hs_1040_to_1038",
+          "id": "hs_1050_to_1049",
           "pitch": -16,
           "yaw": 180,
-          "sceneId": "scene1038",
-          "label": "1038 へ戻る"
+          "sceneId": "scene1049",
+          "label": "1049 へ戻る"
         }
       ]
     },
@@ -994,13 +1304,6 @@
           "yaw": -154.1,
           "sceneId": "scene1057",
           "label": "1057 へ移動"
-        },
-        {
-          "id": "hs_1056_to_1040",
-          "pitch": -16,
-          "yaw": 180,
-          "sceneId": "scene1040",
-          "label": "1040 へ戻る"
         }
       ]
     },
@@ -1289,34 +1592,124 @@
 
   const defaultSceneQuizPins = {
     "scene1030": [
-      { "id": "qz_1030_walk_path", "pitch": -6, "yaw": -45, "quizId": "q1030_walk_path", "tag": "クイズ：歩道と案内" }
+      {
+        "id": "qz_1030_walk_path",
+        "pitch": -2.7,
+        "yaw": 4,
+        "quizId": "q1030_walk_path",
+        "tag": "クイズ：歩道と案内"
+      }
     ],
     "scene1031": [
-      { "id": "qz_1031_lawn_open", "pitch": -8, "yaw": -35, "quizId": "q1031_lawn_open", "tag": "クイズ：芝生と車道" }
+      {
+        "id": "qz_1031_lawn_open",
+        "pitch": -7.5,
+        "yaw": 36.3,
+        "quizId": "q1031_lawn_open",
+        "tag": "クイズ：芝生と車道"
+      }
     ],
     "scene1032": [
-      { "id": "qz_1032_crosswalk", "pitch": -10, "yaw": 25, "quizId": "q1032_crosswalk", "tag": "クイズ：横断歩道" }
+      {
+        "id": "qz_1032_crosswalk",
+        "pitch": -17.7,
+        "yaw": 95.2,
+        "quizId": "q1032_crosswalk",
+        "tag": "クイズ：横断歩道"
+      }
     ],
     "scene1033": [
-      { "id": "qz_1033_piloti_shade", "pitch": -5, "yaw": -40, "quizId": "q1033_piloti_shade", "tag": "クイズ：屋根と日陰" }
+      {
+        "id": "qz_1033_piloti_shade",
+        "pitch": 27.4,
+        "yaw": -61.5,
+        "quizId": "q1033_piloti_shade",
+        "tag": "クイズ：屋根と日陰"
+      }
     ],
     "scene1034": [
-      { "id": "qz_1034_slope_steps", "pitch": -10, "yaw": -35, "quizId": "q1034_slope_steps", "tag": "クイズ：階段とスロープ" }
+      {
+        "id": "qz_1034_slope_steps",
+        "pitch": -11.1,
+        "yaw": -79.9,
+        "quizId": "q1034_slope_steps",
+        "tag": "クイズ：階段とスロープ"
+      }
     ],
     "scene1035": [
-      { "id": "qz_1035_plaza_light", "pitch": 2, "yaw": -10, "quizId": "q1035_plaza_light", "tag": "クイズ：広場の街灯" }
+      {
+        "id": "qz_1035_plaza_light",
+        "pitch": 17.3,
+        "yaw": -20.1,
+        "quizId": "q1035_plaza_light",
+        "tag": "クイズ：広場の街灯"
+      }
     ],
     "scene1036": [
-      { "id": "qz_1036_loop_road", "pitch": -10, "yaw": 35, "quizId": "q1036_loop_road", "tag": "クイズ：周回道路" }
+      {
+        "id": "qz_1036_loop_road",
+        "pitch": -14,
+        "yaw": 90.4,
+        "quizId": "q1036_loop_road",
+        "tag": "クイズ：周回道路"
+      }
     ],
     "scene1037": [
-      { "id": "qz_1037_gate_trees", "pitch": -5, "yaw": -20, "quizId": "q1037_gate_trees", "tag": "クイズ：門柱と並木" }
+      {
+        "id": "qz_1037_gate_trees",
+        "pitch": 9.1,
+        "yaw": -24,
+        "quizId": "q1037_gate_trees",
+        "tag": "クイズ：門柱と並木"
+      }
     ],
     "scene1038": [
-      { "id": "qz_1038_colonade_entry", "pitch": -8, "yaw": -30, "quizId": "q1038_colonade_entry", "tag": "クイズ：回廊入口" }
+      {
+        "id": "qz_1038_colonade_entry",
+        "pitch": 8.7,
+        "yaw": -87.5,
+        "quizId": "q1038_colonade_entry",
+        "tag": "クイズ：回廊入口"
+      }
     ],
     "scene1040": [
-      { "id": "qz_1040_colonade_walk", "pitch": -8, "yaw": 25, "quizId": "q1040_colonade_walk", "tag": "クイズ：回廊の移動" }
+      {
+        "id": "qz_1040_colonade_walk",
+        "pitch": 2.4,
+        "yaw": -90.3,
+        "quizId": "q1040_colonade_walk",
+        "tag": "クイズ：回廊の移動"
+      }
+    ],
+    "scene1041": [
+      { "id": "qz_1041_tactile_door", "pitch": -10, "yaw": -25, "quizId": "q1041_tactile_door", "tag": "クイズ：点字ブロックと入口" }
+    ],
+    "scene1042": [
+      { "id": "qz_1042_curved_steps_glass", "pitch": -8, "yaw": -55, "quizId": "q1042_curved_steps_glass", "tag": "クイズ：扇形階段と窓" }
+    ],
+    "scene1043": [
+      { "id": "qz_1043_arched_corridor", "pitch": -6, "yaw": 40, "quizId": "q1043_arched_corridor", "tag": "クイズ：アーチ回廊" }
+    ],
+    "scene1044": [
+      { "id": "qz_1044_ceiling_junction", "pitch": 10, "yaw": -35, "quizId": "q1044_ceiling_junction", "tag": "クイズ：回廊の分岐" }
+    ],
+    "scene1045": [
+      { "id": "qz_1045_brick_plaza_open", "pitch": -10, "yaw": -45, "quizId": "q1045_brick_plaza_open", "tag": "クイズ：レンガ広場" }
+    ],
+    "scene1046": [
+      { "id": "qz_1046_bench_clock_tree", "pitch": -6, "yaw": 55, "quizId": "q1046_bench_clock_tree", "tag": "クイズ：ベンチと時計" }
+    ],
+    "scene1047": [
+      { "id": "qz_1047_eaves_walkway", "pitch": -6, "yaw": -35, "quizId": "q1047_eaves_walkway", "tag": "クイズ：ひさし歩道" }
+    ],
+    "scene1048": [
+      { "id": "qz_1048_sign_path_trees", "pitch": -8, "yaw": 35, "quizId": "q1048_sign_path_trees", "tag": "クイズ：案内と並木" }
+    ],
+    "scene1049": [
+      { "id": "qz_1049_stone_wall_steps", "pitch": -10, "yaw": -35, "quizId": "q1049_stone_wall_steps", "tag": "クイズ：石積み花壇" }
+    ],
+    "scene1050": [
+      { "id": "qz_1050_autumn_leaf_avenue", "pitch": -5, "yaw": 25, "quizId": "q1050_autumn_leaf_avenue", "tag": "クイズ：紅葉と回廊" }
     ],
     "scene1056": [
       {
