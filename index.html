@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>360° パノラマビューア</title>
+  <title>360° パノラマビューア＆脱炭素クイズ</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <style>
@@ -17,11 +17,32 @@
       height: 100%;
       overflow: hidden;
       background-color: #000;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
     }
     #panorama {
       width: 100vw;
       height: 100vh;
+    }
+
+    /* ==========================================
+       現在シーン表示バッジ（左上）
+       ========================================== */
+    .scene-badge {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
     }
 
     /* ==========================================
@@ -42,7 +63,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(20, 20, 20, 0.78);
+      background: rgba(20, 20, 20, 0.8);
       backdrop-filter: blur(8px);
       padding: 8px 12px;
       border-radius: 12px;
@@ -95,7 +116,7 @@
     }
 
     .editor-guide {
-      background: rgba(20, 20, 20, 0.85);
+      background: rgba(20, 20, 20, 0.86);
       backdrop-filter: blur(6px);
       color: #f9fafb;
       font-size: 12px;
@@ -146,14 +167,14 @@
       width: 48px;
       height: 48px;
       fill: none;
-      stroke: rgba(255, 255, 255, 0.9);
+      stroke: rgba(255, 255, 255, 0.92);
       stroke-width: 5.5;
       stroke-linecap: round;
       stroke-linejoin: round;
       filter:
-        drop-shadow(0 0 4px rgba(0, 0, 0, 0.9))
-        drop-shadow(0 8px 8px rgba(0, 0, 0, 0.85))
-        drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
+        drop-shadow(0 0 4px rgba(0, 0, 0, 0.92))
+        drop-shadow(0 8px 8px rgba(0, 0, 0, 0.88))
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
       transition: transform 0.22s ease, stroke 0.22s ease, filter 0.22s ease;
     }
 
@@ -164,17 +185,15 @@
     .sv-hotspot:hover .sv-arrow-plane svg {
       stroke: #ffffff;
       filter:
-        drop-shadow(0 0 6px rgba(0, 0, 0, 0.95))
-        drop-shadow(0 12px 12px rgba(0, 0, 0, 0.9))
-        drop-shadow(0 0 16px rgba(255, 255, 255, 0.8));
+        drop-shadow(0 0 6px rgba(0, 0, 0, 0.96))
+        drop-shadow(0 12px 12px rgba(0, 0, 0, 0.92))
+        drop-shadow(0 0 16px rgba(255, 255, 255, 0.85));
     }
 
-    /* 編集モード中の視認補助 */
     body.edit-mode .sv-arrow-plane svg {
       stroke: #ffffff;
     }
 
-    /* 選択中の移動アイコン */
     .sv-hotspot.selected .sv-arrow-plane {
       transform: rotateX(48deg) scale(1.26) translateY(-5px);
     }
@@ -185,7 +204,6 @@
         drop-shadow(0 8px 8px rgba(0, 0, 0, 0.85));
     }
 
-    /* 保存前の「元の位置」を示すゴースト矢印 */
     .sv-hotspot.ghost {
       pointer-events: none;
       opacity: 0.45;
@@ -195,12 +213,11 @@
       stroke-dasharray: 4 4;
     }
 
-    /* ラベル表示 */
     .sv-label {
       margin-top: -2px;
       padding: 2px 9px;
       border-radius: 10px;
-      background: rgba(15, 15, 15, 0.8);
+      background: rgba(15, 15, 15, 0.82);
       backdrop-filter: blur(4px);
       color: #fff;
       font-size: 11px;
@@ -217,9 +234,192 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    /* ==========================================
+       クイズホットスポットアイコン（？マーク）
+       ========================================== */
+    .quiz-hotspot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .quiz-pin {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(16, 185, 129, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .quiz-hotspot:hover .quiz-pin {
+      transform: scale(1.15) translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(52, 211, 153, 0.9);
+    }
+
+    .quiz-tag {
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(6, 78, 59, 0.88);
+      border: 1px solid rgba(167, 243, 208, 0.5);
+      color: #ecfdf5;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================
+       クイズモーダル
+       ========================================== */
+    .quiz-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .quiz-modal-backdrop.open {
+      display: flex;
+    }
+
+    .quiz-modal {
+      width: 100%;
+      max-width: 540px;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .quiz-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(16, 185, 129, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .quiz-category {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      letter-spacing: 0.05em;
+    }
+
+    .quiz-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quiz-close-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .quiz-modal-body {
+      padding: 20px;
+    }
+
+    .quiz-question {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .quiz-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3f4f6;
+      font-size: 13.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quiz-choice-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .quiz-choice-btn.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #ecfdf5;
+      font-weight: 700;
+    }
+
+    .quiz-choice-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fef2f2;
+    }
+
+    .quiz-explanation {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(31, 41, 55, 0.9);
+      border-left: 4px solid #10b981;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e5e7eb;
+      display: none;
+    }
+
+    .quiz-explanation.visible {
+      display: block;
+    }
+
+    .quiz-verdict {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .quiz-verdict.ok { color: #34d399; }
+    .quiz-verdict.ng { color: #f87171; }
   </style>
 </head>
 <body>
+
+<div id="sceneBadge" class="scene-badge">シーン: 66</div>
 
 <!-- 右上の編集コントロールUI -->
 <div class="editor-toolbar">
@@ -238,10 +438,112 @@
 
 <div id="panorama"></div>
 
-<script>
-  const STORAGE_KEY = 'panorama_hotspots_v2';
+<!-- クイズモーダル -->
+<div id="quizModalBackdrop" class="quiz-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="quiz-modal">
+    <div class="quiz-modal-header">
+      <span id="quizCategory" class="quiz-category">デコ活クイズ</span>
+      <button id="quizCloseBtn" class="quiz-close-btn" aria-label="閉じる">×</button>
+    </div>
+    <div class="quiz-modal-body">
+      <div id="quizQuestion" class="quiz-question"></div>
+      <div id="quizChoices" class="quiz-choices"></div>
+      <div id="quizExplanation" class="quiz-explanation">
+        <div id="quizVerdict" class="quiz-verdict"></div>
+        <div id="quizExplanationText"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-  // 初期シーン・ホットスポット定義
+<script>
+  const STORAGE_KEY = 'panorama_hotspots_v3';
+
+  // デコ活データベースv.1.1に基づく全5問（水道・コピー機・エアコン・テレビ・ごみ箱）
+  const quizzesData = {
+    "water": {
+      "category": "デコ活クイズ｜水道・給水周り",
+      "question": "水道や給水設備のまわりで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "手洗いや飲み水を使うとき、水を出しっぱなしにしたまま作業する" },
+        { "key": "B", "text": "給水スポットで水を汲んだり、マイボトルを活用したりしてペットボトルの購入を減らす" },
+        { "key": "C", "text": "使っていないときも蛇口を全開のままにしておく" }
+      ],
+      "correct": "B",
+      "explanation": "給水スポットの利用は約0.272 kg-CO2e/回（ID 41）、マイボトルの利用は約0.105 kg-CO2e/回（ID 43）のGHG排出削減効果があります。また、水を流しっぱなしにせずこまめに止めることも節水と脱炭素につながります（ID 7・8）。"
+    },
+    "copier": {
+      "category": "デコ活クイズ｜コピー機・紙周り",
+      "question": "コピー機や印刷物のまわりで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "使っていない時間帯も複合機のスリープ・省電力モードを使わず通常モードのままにしておく" },
+        { "key": "B", "text": "4ページ分を1枚にまとめて印刷したり、両面印刷・裏紙利用・紙のリサイクルを行ったりする" },
+        { "key": "C", "text": "枚数に関わらず、いつも白紙の片面だけにカラー印刷する" }
+      ],
+      "correct": "B",
+      "explanation": "複合機のスリープモード設定は約0.412 kg-CO2e/日（ID 71）、省電力モード設定は約0.154 kg-CO2e/日（ID 72）の削減効果があります。4ページ集約印刷（ID 79）、両面印刷・裏紙利用（ID 28・78）、紙のリサイクル（ID 47）も効果的です。"
+    },
+    "aircon": {
+      "category": "デコ活クイズ｜エアコン・リモコン周り",
+      "question": "エアコンやリモコンのまわりで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "冷房時に設定温度を極端に下げたり、暖房時に設定温度を上げすぎたりして動かす" },
+        { "key": "B", "text": "エアコンの使用時間を短縮し、冷暖房の設定温度を維持しながらクールビズ・ウォームビズを実施する" },
+        { "key": "C", "text": "部屋に誰もいないときも、エアコンをつけっぱなしにしておく" }
+      ],
+      "correct": "B",
+      "explanation": "エアコンの使用時間短縮は約0.360 kg-CO2e/日（ID 11）、冷暖房の設定温度を維持したクールビズ・ウォームビズはオフィスで約0.239〜0.311 kg-CO2e/日（ID 81・82）、家庭で約0.243〜0.245 kg-CO2e/日（ID 17・18）の削減効果があります。"
+    },
+    "tv": {
+      "category": "デコ活クイズ｜テレビ画面・ディスプレイ周り",
+      "question": "テレビ画面や映像機器のまわりで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "誰も見ていないときも、テレビ画面をつけたままにしておく" },
+        { "key": "B", "text": "テレビを見る時間を短縮する（見ないときはこまめに消す）" },
+        { "key": "C", "text": "見終わったらリモコンの電源を切らずにそのまま放置する" }
+      ],
+      "correct": "B",
+      "explanation": "テレビを見る時間を短縮することで、約0.019 kg-CO2e/日（ID 3）のGHG排出削減効果があります。視聴しない時間はこまめに消すことが基本のアクションです。"
+    },
+    "trash": {
+      "category": "デコ活クイズ｜ごみ箱周り",
+      "question": "ごみ箱にごみを捨てるとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "ペットボトルや紙、プラスチック容器などを分別せず、すべて同じごみ箱にまとめて捨てる" },
+        { "key": "B", "text": "リサイクルするためにごみをきちんと分別し、ペットボトル・ラベル・紙などを資源ごみとしてリサイクルに出す" },
+        { "key": "C", "text": "まだ使える文具や本、洗剤ボトルなどもそのまま燃えるごみとして廃棄する" }
+      ],
+      "correct": "B",
+      "explanation": "リサイクルのためにごみを分別して廃棄すると約0.500 kg-CO2e/日（ID 51）の削減効果があります。ペットボトル（ID 48）、ラベル（ID 39）、紙（ID 47）、食品トレイ（ID 29）、カップ麺容器（ID 38）の資源ごみリサイクルも効果的です。"
+    }
+  };
+
+  // 各シーンに配置するクイズピン定義
+  const sceneQuizPins = {
+    "scene66": [
+      { "id": "qz_66_water",  "pitch": -6,  "yaw": -155, "quizId": "water",  "tag": "クイズ：水道" },
+      { "id": "qz_66_tv",     "pitch": -4,  "yaw": -118, "quizId": "tv",     "tag": "クイズ：テレビ" },
+      { "id": "qz_66_aircon", "pitch": 22,  "yaw": 15,   "quizId": "aircon", "tag": "クイズ：エアコン" }
+    ],
+    "scene68": [
+      { "id": "qz_68_water",  "pitch": -8,  "yaw": 122,  "quizId": "water",  "tag": "クイズ：水道" },
+      { "id": "qz_68_aircon", "pitch": 18,  "yaw": 42,   "quizId": "aircon", "tag": "クイズ：エアコン" }
+    ],
+    "scene200": [
+      { "id": "qz_200_trash", "pitch": -14, "yaw": -82,  "quizId": "trash",  "tag": "クイズ：ごみ箱" },
+      { "id": "qz_200_tv",    "pitch": -6,  "yaw": -115, "quizId": "tv",     "tag": "クイズ：テレビ" }
+    ],
+    "scene201": [
+      { "id": "qz_201_tv",    "pitch": -5,  "yaw": 25,   "quizId": "tv",     "tag": "クイズ：テレビ" },
+      { "id": "qz_201_aircon","pitch": 20,  "yaw": -55,  "quizId": "aircon", "tag": "クイズ：エアコン" }
+    ],
+    "scene203": [
+      { "id": "qz_203_copier","pitch": -8,  "yaw": 5,    "quizId": "copier", "tag": "クイズ：コピー機" },
+      { "id": "qz_203_aircon","pitch": 22,  "yaw": -65,  "quizId": "aircon", "tag": "クイズ：エアコン" }
+    ]
+  };
+
+  // 初期移動ホットスポット定義（最新座標＋対角線上の戻る配置）
   const defaultScenesData = {
     "scene66": {
       "title": "66",
@@ -359,7 +661,6 @@
     }
   };
 
-  // 保存済みデータがあれば読み込み、なければ初期データを使用
   function loadScenesData() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -383,7 +684,75 @@
     </svg>
   `;
 
-  // ゴースト（元の位置の仮表示）を描画する関数
+  // ==========================================
+  // クイズモーダル制御
+  // ==========================================
+  const quizBackdrop = document.getElementById('quizModalBackdrop');
+  const quizCategoryEl = document.getElementById('quizCategory');
+  const quizQuestionEl = document.getElementById('quizQuestion');
+  const quizChoicesEl = document.getElementById('quizChoices');
+  const quizExplanationEl = document.getElementById('quizExplanation');
+  const quizVerdictEl = document.getElementById('quizVerdict');
+  const quizExplanationTextEl = document.getElementById('quizExplanationText');
+  const quizCloseBtn = document.getElementById('quizCloseBtn');
+
+  function openQuizModal(quizId) {
+    const quiz = quizzesData[quizId];
+    if (!quiz) return;
+
+    quizCategoryEl.textContent = quiz.category;
+    quizQuestionEl.textContent = quiz.question;
+    quizChoicesEl.innerHTML = '';
+    quizExplanationEl.classList.remove('visible');
+    quizVerdictEl.textContent = '';
+    quizExplanationTextEl.textContent = '';
+
+    quiz.choices.forEach((choice) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-choice-btn';
+      btn.textContent = `${choice.key}：${choice.text}`;
+      btn.addEventListener('click', () => {
+        const allBtns = quizChoicesEl.querySelectorAll('.quiz-choice-btn');
+        allBtns.forEach((b) => { b.disabled = true; });
+
+        const isCorrect = (choice.key === quiz.correct);
+        if (isCorrect) {
+          btn.classList.add('correct');
+          quizVerdictEl.textContent = `正解！（${quiz.correct}）`;
+          quizVerdictEl.className = 'quiz-verdict ok';
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach((b) => {
+            if (b.textContent.startsWith(`${quiz.correct}：`)) {
+              b.classList.add('correct');
+            }
+          });
+          quizVerdictEl.textContent = `不正解（正解は ${quiz.correct}）`;
+          quizVerdictEl.className = 'quiz-verdict ng';
+        }
+
+        quizExplanationTextEl.textContent = quiz.explanation;
+        quizExplanationEl.classList.add('visible');
+      });
+      quizChoicesEl.appendChild(btn);
+    });
+
+    quizBackdrop.classList.add('open');
+  }
+
+  function closeQuizModal() {
+    quizBackdrop.classList.remove('open');
+  }
+
+  quizCloseBtn.addEventListener('click', closeQuizModal);
+  quizBackdrop.addEventListener('click', (e) => {
+    if (e.target === quizBackdrop) closeQuizModal();
+  });
+
+  // ==========================================
+  // ホットスポット描画関数（移動矢印・ゴースト・クイズピン）
+  // ==========================================
   function createGhostHotspot(hotSpotDiv) {
     hotSpotDiv.classList.add('sv-hotspot', 'ghost');
     const plane = document.createElement('div');
@@ -392,7 +761,6 @@
     hotSpotDiv.appendChild(plane);
   }
 
-  // 奥行きのある透明な矢印のみの移動アイコンを描画する関数
   function createStreetViewHotspot(hotSpotDiv, args) {
     hotSpotDiv.classList.add('sv-hotspot');
     hotSpotDiv.dataset.hotspotId = args.id;
@@ -425,6 +793,26 @@
     });
   }
 
+  function createQuizHotspot(hotSpotDiv, args) {
+    hotSpotDiv.classList.add('quiz-hotspot');
+    const pin = document.createElement('div');
+    pin.className = 'quiz-pin';
+    pin.textContent = '？';
+
+    const tag = document.createElement('div');
+    tag.className = 'quiz-tag';
+    tag.textContent = args.tag || 'クイズ';
+
+    hotSpotDiv.appendChild(pin);
+    hotSpotDiv.appendChild(tag);
+
+    hotSpotDiv.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isEditMode) return;
+      openQuizModal(args.quizId);
+    });
+  }
+
   function updateSelectedVisuals() {
     document.querySelectorAll('.sv-hotspot').forEach((el) => {
       if (el.dataset.hotspotId === selectedHotspotId) {
@@ -450,9 +838,25 @@
     };
   }
 
+  function buildQuizPannellumHotspot(qz) {
+    return {
+      "id": qz.id,
+      "pitch": qz.pitch,
+      "yaw": qz.yaw,
+      "type": "info",
+      "createTooltipFunc": createQuizHotspot,
+      "createTooltipArgs": {
+        "quizId": qz.quizId,
+        "tag": qz.tag
+      }
+    };
+  }
+
   function buildInitialScenesConfig() {
     const configScenes = {};
     for (const [sceneKey, sceneObj] of Object.entries(scenesData)) {
+      const moveSpots = sceneObj.hotSpots.map(buildPannellumHotspot);
+      const quizSpots = (sceneQuizPins[sceneKey] || []).map(buildQuizPannellumHotspot);
       configScenes[sceneKey] = {
         "title": sceneObj.title,
         "type": "equirectangular",
@@ -460,7 +864,7 @@
         "yaw": 0,
         "pitch": 0,
         "hfov": 100,
-        "hotSpots": sceneObj.hotSpots.map(buildPannellumHotspot)
+        "hotSpots": [...moveSpots, ...quizSpots]
       };
     }
     return configScenes;
@@ -477,7 +881,11 @@
     "scenes": buildInitialScenesConfig()
   });
 
-  viewer.on('scenechange', () => {
+  const sceneBadge = document.getElementById('sceneBadge');
+
+  viewer.on('scenechange', (sceneId) => {
+    const title = (scenesData[sceneId] && scenesData[sceneId].title) || sceneId;
+    sceneBadge.textContent = `シーン: ${title}`;
     selectedHotspotId = null;
     clearGhosts();
     updateSelectedVisuals();
@@ -507,7 +915,7 @@
 
   panoEl.addEventListener('mouseup', (e) => {
     if (!isEditMode || !selectedHotspotId) return;
-    if (e.target.closest('.sv-hotspot') || e.target.closest('.pnlm-controls-container')) return;
+    if (e.target.closest('.sv-hotspot') || e.target.closest('.quiz-hotspot') || e.target.closest('.pnlm-controls-container')) return;
 
     const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (moveDist > 5) return;
