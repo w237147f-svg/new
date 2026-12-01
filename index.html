@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 35 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 36 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v17';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v17';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v19';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v19';
 
-  // デコ活データベースを参考にした全35問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全36問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -522,7 +522,7 @@
         { "key": "C", "text": "使っていないときも蛇口を全開のままにしておく" }
       ],
       "correct": "A",
-      "explanation": "給水スポットの利用は約0.272 kg-CO2e/回（ID 41）、マイボトルの利用は約0.105 kg-CO2e/回（ID 43）のGHG排出削減効果があります。また、水を流しっぱなしにせずこまめに止めることも節水と脱炭素につながります（ID 7・8）。"
+      "explanation": "給水スポットの利用やマイボトルの活用は、使い捨てプラスチック容器の消費とCO2排出を抑えるデコ活アクションです。水を出しっぱなしにしない節水もあわせて心がけましょう。"
     },
     "copier": {
       "category": "デコ活クイズ｜コピー機・紙周り",
@@ -530,21 +530,21 @@
       "choices": [
         { "key": "A", "text": "使っていない時間帯も複合機のスリープ・省電力モードを使わず通常モードのままにしておく" },
         { "key": "B", "text": "枚数に関わらず、いつも白紙の片面だけにカラー印刷する" },
-        { "key": "C", "text": "4ページ分を1枚にまとめて印刷したり、両面印刷・裏紙利用・紙のリサイクルを行ったりする" }
+        { "key": "C", "text": "集約印刷や両面印刷・裏紙利用・ペーパーレス化を進め、紙資源のムダとリサイクルに配慮する" }
       ],
       "correct": "C",
-      "explanation": "複合機のスリープモード設定は約0.412 kg-CO2e/日（ID 71）、省電力モード設定は約0.154 kg-CO2e/日（ID 72）の削減効果があります。4ページ集約印刷（ID 79）、両面印刷・裏紙利用（ID 28・78）、紙のリサイクル（ID 47）も効果的です。"
+      "explanation": "複合機の省電力・スリープ機能の活用やペーパーレス化、両面・集約印刷や紙のリサイクルは、紙と電力の消費を抑えるデコ活の代表的な取り組みです。"
     },
     "aircon": {
       "category": "デコ活クイズ｜エアコン・リモコン周り",
       "question": "エアコンやリモコンのまわりで、脱炭素にもっともよい行動はどれ？",
       "choices": [
         { "key": "A", "text": "冷房時に設定温度を極端に下げたり、暖房時に設定温度を上げすぎたりして動かす" },
-        { "key": "B", "text": "エアコンの使用時間を短縮し、冷暖房の設定温度を維持しながらクールビズ・ウォームビズを実施する" },
+        { "key": "B", "text": "エアコンの使用時間を短縮し、冷暖房の設定温度を見直しながらクールビズ・ウォームビズを実施する" },
         { "key": "C", "text": "部屋に誰もいないときも、エアコンをつけっぱなしにしておく" }
       ],
       "correct": "B",
-      "explanation": "エアコンの使用時間短縮は約0.360 kg-CO2e/日（ID 11）、冷暖房の設定温度を維持したクールビズ・ウォームビズはオフィスで約0.239〜0.311 kg-CO2e/日（ID 81・82）、家庭で約0.243〜0.245 kg-CO2e/日（ID 17・18）の削減効果があります。"
+      "explanation": "冷暖房の設定温度の見直しや使用時間の短縮、クールビズ・ウォームビズなどの服装工夫は、家庭・職場のどちらでも効果の高いデコ活アクションです。"
     },
     "tv": {
       "category": "デコ活クイズ｜テレビ画面・ディスプレイ周り",
@@ -555,7 +555,7 @@
         { "key": "C", "text": "見終わったらリモコンの電源を切らずにそのまま放置する" }
       ],
       "correct": "A",
-      "explanation": "テレビを見る時間を短縮することで、約0.019 kg-CO2e/日（ID 3）のGHG排出削減効果があります。視聴しない時間はこまめに消すことが基本のアクションです。"
+      "explanation": "視聴していない時間の消灯や視聴時間の見直しは、日々の家電による電力消費とCO2排出を抑える手軽な省エネ習慣です。"
     },
     "trash": {
       "category": "デコ活クイズ｜ごみ箱周り",
@@ -563,10 +563,10 @@
       "choices": [
         { "key": "A", "text": "ペットボトルや紙、プラスチック容器などを分別せず、すべて同じごみ箱にまとめて捨てる" },
         { "key": "B", "text": "まだ使える文具や本、洗剤ボトルなどもそのまま燃えるごみとして廃棄する" },
-        { "key": "C", "text": "リサイクルするためにごみをきちんと分別し、ペットボトル・ラベル・紙などを資源ごみとしてリサイクルに出す" }
+        { "key": "C", "text": "ごみをできるだけ減らし、プラスチックや紙・缶・びんなどを資源としてきちんと分別・再利用する" }
       ],
       "correct": "C",
-      "explanation": "リサイクルのためにごみを分別して廃棄すると約0.500 kg-CO2e/日（ID 51）の削減効果があります。ペットボトル（ID 48）、ラベル（ID 39）、紙（ID 47）、食品トレイ（ID 29）、カップ麺容器（ID 38）の資源ごみリサイクルも効果的です。"
+      "explanation": "デコ活アクションでは「ごみはできるだけ減らし、資源としてきちんと分別・再利用する」ことが挙げられています。分別の徹底が資源循環と脱炭素につながります。"
     },
     "elevator": {
       "category": "デコ活クイズ｜エレベーターホール",
@@ -687,7 +687,7 @@
         { "key": "C", "text": "案内サインを見ずに迷いながら、不要な移動を繰り返す" }
       ],
       "correct": "A",
-      "explanation": "デコ活のスマートムーブ（移動の工夫）では、徒歩・自転車・公共交通機関の活用が推奨されています。短距離の移動は歩くことでCO2削減と健康づくりにつながります。"
+      "explanation": "デコ活では「できるだけ公共交通・自転車・徒歩で移動する」ことが推奨されています。短距離の移動を徒歩や自転車に切り替えることでCO2削減と健康増進につながります。"
     },
     "q1031_lawn_open": {
       "category": "デコ活クイズ｜芝生と車道沿いの空間（1031）",
@@ -698,7 +698,7 @@
         { "key": "C", "text": "芝生や木々の手入れ・保全に関心を持たず、草木を踏み荒らす" }
       ],
       "correct": "B",
-      "explanation": "ごみ拾いや適切な分別・持ち帰りは環境負荷を抑える基本行動です。あわせてアイドリングストップや緑地の保全も、地域の環境と脱炭素に貢献します。"
+      "explanation": "ごみ拾いや適切な分別・持ち帰りは環境負荷を抑える基本行動です。あわせてアイドリングストップやエコドライブ、緑地の保全も地域の環境と脱炭素に貢献します。"
     },
     "q1032_crosswalk": {
       "category": "デコ活クイズ｜横断歩道と建物の壁面（1032）",
@@ -753,7 +753,7 @@
         { "key": "C", "text": "急発進・急加速を繰り返して、燃費が悪化しても気にしない" }
       ],
       "correct": "B",
-      "explanation": "デコ活では、ふんわりアクセルなどのエコドライブや、公共交通・徒歩・自転車の利用がCO2削減に効果的とされています。移動の質を高めることが大切です。"
+      "explanation": "デコ活では、エコドライブの実践や、公共交通・自転車・徒歩での移動がCO2削減に効果的とされています。移動の質を高めることが大切です。"
     },
     "q1037_gate_trees": {
       "category": "デコ活クイズ｜門柱・並木と広場（1037）",
@@ -775,7 +775,7 @@
         { "key": "C", "text": "雨の日でも、回廊を使わずにわざと濡れるルートを選ぶ" }
       ],
       "correct": "A",
-      "explanation": "マイボトルの活用（デコ活ID 43）は、プラスチックごみの削減とCO2排出削減の両方に役立つ手軽な行動です。お出かけや移動の際にマイボトルを持ち歩きましょう。"
+      "explanation": "マイボトルの活用は、プラスチックごみの削減とCO2排出削減の両方に役立つ手軽なデコ活アクションです。お出かけや移動の際にマイボトルを持ち歩きましょう。"
     },
     "q1040_colonade_walk": {
       "category": "デコ活クイズ｜回廊と建物をつなぐ通路（1040）",
@@ -819,7 +819,7 @@
         { "key": "C", "text": "飲み残しが入ったままの容器を分別せず捨てる" }
       ],
       "correct": "A",
-      "explanation": "マイボトルの利用（デコ活ID 43）や適切な分別・リサイクル（ID 51）は、日常のCO2排出削減とごみ減量に直結します。"
+      "explanation": "マイボトルの利用や適切な分別・リサイクルは、日常のCO2排出削減とごみ減量に直結するデコ活アクションです。"
     },
     "q1044_ceiling_junction": {
       "category": "デコ活クイズ｜回廊の分岐と天井照明（1044）",
@@ -852,7 +852,7 @@
         { "key": "C", "text": "ベンチの上に足を乗せたり、木の枝を引っ張ったりして傷つける" }
       ],
       "correct": "B",
-      "explanation": "マイボトルの活用（デコ活ID 43）やごみの分別・持ち帰り（ID 51）は、屋外での休憩シーンでも実践しやすい大切な脱炭素アクションです。"
+      "explanation": "マイボトルの活用やごみの分別・持ち帰りは、屋外での休憩シーンでも実践しやすい大切な脱炭素アクションです。"
     },
     "q1047_eaves_walkway": {
       "category": "デコ活クイズ｜ひさしのある建物沿いの歩道（1047）",
@@ -863,7 +863,7 @@
         { "key": "C", "text": "建物沿いの壁や窓ガラスに落書きをする" }
       ],
       "correct": "B",
-      "explanation": "クールビズ・ウォームビズ（デコ活ID 17・18・81・82）など、季節に応じた服装の工夫は冷暖房の負担を抑える有効な方法です。"
+      "explanation": "クールビズ・ウォームビズなど、季節に応じた服装の工夫は冷暖房の負担を抑える有効なデコ活アクションです。"
     },
     "q1048_sign_path_trees": {
       "category": "デコ活クイズ｜案内板と並木道の分かれ道（1048）",
@@ -897,6 +897,17 @@
       ],
       "correct": "A",
       "explanation": "自然環境を大切にしながら、徒歩・自転車の利用や省エネ・ごみの適正処理などのデコ活行動を日常的に続けることが、脱炭素社会の実現につながります。"
+    },
+    "q1051_tree_lined_paths": {
+      "category": "デコ活クイズ｜建物間の通路と落葉樹（1051）",
+      "question": "左右の建物に挟まれた通路と落葉樹が見えるエリアで、移動に関して脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "近くの目的地や施設へ向かうとき、できる限り公共交通・自転車・徒歩を利用し、車を使う場合はエコドライブを実践する" },
+        { "key": "B", "text": "歩いて行ける距離でも、いつも車を出してエアコンやエンジンを無駄に使う" },
+        { "key": "C", "text": "落葉や植栽のまわりにごみを捨てたり、歩きにくい場所を作って歩行移動を妨げたりする" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では「できるだけ公共交通・自転車・徒歩で移動する」「エコドライブを実践する」ことがCO2削減につながるアクションとして掲げられています。身近な通路や道を活用してエコな移動を広げましょう。"
     }
   };
 
@@ -1080,8 +1091,8 @@
       "hotSpots": [
         {
           "id": "hs_1040_to_1041",
-          "pitch": -13.1,
-          "yaw": 6,
+          "pitch": -8.4,
+          "yaw": -90.5,
           "sceneId": "scene1041",
           "label": "1041 へ移動"
         },
@@ -1100,8 +1111,8 @@
       "hotSpots": [
         {
           "id": "hs_1041_to_1042",
-          "pitch": -13.1,
-          "yaw": 6.9,
+          "pitch": -4,
+          "yaw": -90.8,
           "sceneId": "scene1042",
           "label": "1042 へ移動"
         },
@@ -1120,15 +1131,15 @@
       "hotSpots": [
         {
           "id": "hs_1042_to_1043",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -1.8,
+          "yaw": -91.7,
           "sceneId": "scene1043",
           "label": "1043 へ移動"
         },
         {
           "id": "hs_1042_to_1041",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -6,
+          "yaw": 86.3,
           "sceneId": "scene1041",
           "label": "1041 へ戻る"
         }
@@ -1140,15 +1151,15 @@
       "hotSpots": [
         {
           "id": "hs_1043_to_1044",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -3.8,
+          "yaw": -91.8,
           "sceneId": "scene1044",
           "label": "1044 へ移動"
         },
         {
           "id": "hs_1043_to_1042",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -16.7,
+          "yaw": 87,
           "sceneId": "scene1042",
           "label": "1042 へ戻る"
         }
@@ -1160,15 +1171,15 @@
       "hotSpots": [
         {
           "id": "hs_1044_to_1045",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -6.8,
+          "yaw": -176.3,
           "sceneId": "scene1045",
           "label": "1045 へ移動"
         },
         {
           "id": "hs_1044_to_1043",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -15,
+          "yaw": 88.2,
           "sceneId": "scene1043",
           "label": "1043 へ戻る"
         }
@@ -1180,15 +1191,15 @@
       "hotSpots": [
         {
           "id": "hs_1045_to_1046",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -7.6,
+          "yaw": -166.5,
           "sceneId": "scene1046",
           "label": "1046 へ移動"
         },
         {
           "id": "hs_1045_to_1044",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -6.3,
+          "yaw": -7.6,
           "sceneId": "scene1044",
           "label": "1044 へ戻る"
         }
@@ -1200,15 +1211,15 @@
       "hotSpots": [
         {
           "id": "hs_1046_to_1047",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -8.3,
+          "yaw": -154.2,
           "sceneId": "scene1047",
           "label": "1047 へ移動"
         },
         {
           "id": "hs_1046_to_1045",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -5.3,
+          "yaw": 13.8,
           "sceneId": "scene1045",
           "label": "1045 へ戻る"
         }
@@ -1220,15 +1231,15 @@
       "hotSpots": [
         {
           "id": "hs_1047_to_1048",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -6.1,
+          "yaw": -171.1,
           "sceneId": "scene1048",
           "label": "1048 へ移動"
         },
         {
           "id": "hs_1047_to_1046",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -7,
+          "yaw": 10.4,
           "sceneId": "scene1046",
           "label": "1046 へ戻る"
         }
@@ -1240,15 +1251,15 @@
       "hotSpots": [
         {
           "id": "hs_1048_to_1049",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -8.4,
+          "yaw": 88,
           "sceneId": "scene1049",
           "label": "1049 へ移動"
         },
         {
           "id": "hs_1048_to_1047",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -5.2,
+          "yaw": 3.6,
           "sceneId": "scene1047",
           "label": "1047 へ戻る"
         }
@@ -1260,15 +1271,15 @@
       "hotSpots": [
         {
           "id": "hs_1049_to_1050",
-          "pitch": -14,
-          "yaw": 0,
+          "pitch": -9.7,
+          "yaw": 94.3,
           "sceneId": "scene1050",
           "label": "1050 へ移動"
         },
         {
           "id": "hs_1049_to_1048",
-          "pitch": -16,
-          "yaw": 180,
+          "pitch": -3.1,
+          "yaw": -86.5,
           "sceneId": "scene1048",
           "label": "1048 へ戻る"
         }
@@ -1279,18 +1290,38 @@
       "panorama": "GS__1050.JPG",
       "hotSpots": [
         {
-          "id": "hs_1050_to_1056",
+          "id": "hs_1050_to_1051",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1051",
+          "label": "1051 へ移動"
+        },
+        {
+          "id": "hs_1050_to_1049",
+          "pitch": -2.7,
+          "yaw": -88.8,
+          "sceneId": "scene1049",
+          "label": "1049 へ戻る"
+        }
+      ]
+    },
+    "scene1051": {
+      "title": "1051",
+      "panorama": "GS__1051.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1051_to_1056",
           "pitch": -14,
           "yaw": 0,
           "sceneId": "scene1056",
           "label": "1056 へ移動"
         },
         {
-          "id": "hs_1050_to_1049",
+          "id": "hs_1051_to_1050",
           "pitch": -16,
           "yaw": 180,
-          "sceneId": "scene1049",
-          "label": "1049 へ戻る"
+          "sceneId": "scene1050",
+          "label": "1050 へ戻る"
         }
       ]
     },
@@ -1682,34 +1713,103 @@
       }
     ],
     "scene1041": [
-      { "id": "qz_1041_tactile_door", "pitch": -10, "yaw": -25, "quizId": "q1041_tactile_door", "tag": "クイズ：点字ブロックと入口" }
+      {
+        "id": "qz_1041_tactile_door",
+        "pitch": -20.2,
+        "yaw": -5.9,
+        "quizId": "q1041_tactile_door",
+        "tag": "クイズ：点字ブロックと入口"
+      }
     ],
     "scene1042": [
-      { "id": "qz_1042_curved_steps_glass", "pitch": -8, "yaw": -55, "quizId": "q1042_curved_steps_glass", "tag": "クイズ：扇形階段と窓" }
+      {
+        "id": "qz_1042_curved_steps_glass",
+        "pitch": 18.3,
+        "yaw": -63.8,
+        "quizId": "q1042_curved_steps_glass",
+        "tag": "クイズ：扇形階段と窓"
+      }
     ],
     "scene1043": [
-      { "id": "qz_1043_arched_corridor", "pitch": -6, "yaw": 40, "quizId": "q1043_arched_corridor", "tag": "クイズ：アーチ回廊" }
+      {
+        "id": "qz_1043_arched_corridor",
+        "pitch": -38.7,
+        "yaw": -106.8,
+        "quizId": "q1043_arched_corridor",
+        "tag": "クイズ：アーチ回廊"
+      }
     ],
     "scene1044": [
-      { "id": "qz_1044_ceiling_junction", "pitch": 10, "yaw": -35, "quizId": "q1044_ceiling_junction", "tag": "クイズ：回廊の分岐" }
+      {
+        "id": "qz_1044_ceiling_junction",
+        "pitch": -16,
+        "yaw": -86.2,
+        "quizId": "q1044_ceiling_junction",
+        "tag": "クイズ：回廊の分岐"
+      }
     ],
     "scene1045": [
-      { "id": "qz_1045_brick_plaza_open", "pitch": -10, "yaw": -45, "quizId": "q1045_brick_plaza_open", "tag": "クイズ：レンガ広場" }
+      {
+        "id": "qz_1045_brick_plaza_open",
+        "pitch": -10,
+        "yaw": -45,
+        "quizId": "q1045_brick_plaza_open",
+        "tag": "クイズ：レンガ広場"
+      }
     ],
     "scene1046": [
-      { "id": "qz_1046_bench_clock_tree", "pitch": -6, "yaw": 55, "quizId": "q1046_bench_clock_tree", "tag": "クイズ：ベンチと時計" }
+      {
+        "id": "qz_1046_bench_clock_tree",
+        "pitch": -9.2,
+        "yaw": 160.6,
+        "quizId": "q1046_bench_clock_tree",
+        "tag": "クイズ：ベンチと時計"
+      }
     ],
     "scene1047": [
-      { "id": "qz_1047_eaves_walkway", "pitch": -6, "yaw": -35, "quizId": "q1047_eaves_walkway", "tag": "クイズ：ひさし歩道" }
+      {
+        "id": "qz_1047_eaves_walkway",
+        "pitch": -7,
+        "yaw": -136.6,
+        "quizId": "q1047_eaves_walkway",
+        "tag": "クイズ：ひさし歩道"
+      }
     ],
     "scene1048": [
-      { "id": "qz_1048_sign_path_trees", "pitch": -8, "yaw": 35, "quizId": "q1048_sign_path_trees", "tag": "クイズ：案内と並木" }
+      {
+        "id": "qz_1048_sign_path_trees",
+        "pitch": -6.9,
+        "yaw": 53.3,
+        "quizId": "q1048_sign_path_trees",
+        "tag": "クイズ：案内と並木"
+      }
     ],
     "scene1049": [
-      { "id": "qz_1049_stone_wall_steps", "pitch": -10, "yaw": -35, "quizId": "q1049_stone_wall_steps", "tag": "クイズ：石積み花壇" }
+      {
+        "id": "qz_1049_stone_wall_steps",
+        "pitch": -10,
+        "yaw": -35,
+        "quizId": "q1049_stone_wall_steps",
+        "tag": "クイズ：石積み花壇"
+      }
     ],
     "scene1050": [
-      { "id": "qz_1050_autumn_leaf_avenue", "pitch": -5, "yaw": 25, "quizId": "q1050_autumn_leaf_avenue", "tag": "クイズ：紅葉と回廊" }
+      {
+        "id": "qz_1050_autumn_leaf_avenue",
+        "pitch": -5,
+        "yaw": 25,
+        "quizId": "q1050_autumn_leaf_avenue",
+        "tag": "クイズ：紅葉と回廊"
+      }
+    ],
+    "scene1051": [
+      {
+        "id": "qz_1051_tree_lined_paths",
+        "pitch": -5,
+        "yaw": 25,
+        "quizId": "q1051_tree_lined_paths",
+        "tag": "クイズ：通路と落葉樹"
+      }
     ],
     "scene1056": [
       {
