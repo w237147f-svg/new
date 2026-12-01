@@ -468,8 +468,8 @@
 <body>
 
 <div class="top-left-hud">
-  <div id="sceneBadge" class="scene-badge">シーン: 1056</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 15 問</div>
+  <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 25 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v11';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v11';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v13';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v13';
 
-  // デコ活データベースを参考にした全15問（既存5問＋追加画像向け10問、正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全25問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -568,10 +568,6 @@
       "correct": "C",
       "explanation": "リサイクルのためにごみを分別して廃棄すると約0.500 kg-CO2e/日（ID 51）の削減効果があります。ペットボトル（ID 48）、ラベル（ID 39）、紙（ID 47）、食品トレイ（ID 29）、カップ麺容器（ID 38）の資源ごみリサイクルも効果的です。"
     },
-
-    /* ==========================================
-       追加10問（エレベーター・階段・窓・照明・空調・服装・移動・共有・断熱・習慣）
-       ========================================== */
     "elevator": {
       "category": "デコ活クイズ｜エレベーターホール",
       "question": "1〜2階程度の移動や、荷物が多くないときの移動で、脱炭素にもっともよい行動はどれ？",
@@ -681,10 +677,313 @@
       ],
       "correct": "C",
       "explanation": "デコ活では、個人の行動に加えて「周囲への働きかけ」や「地域・職場・学校での広がり」も重視されています。気づきや工夫を共有することで削減効果が大きくなります。"
+    },
+    "q1030_walk_path": {
+      "category": "デコ活クイズ｜歩道と案内サイン（1030）",
+      "question": "案内表示のあるレンガやアスファルトの歩道を進むとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "近くの施設や目的地へ行くときも、徒歩や自転車などCO2排出の少ない移動手段を選ぶ" },
+        { "key": "B", "text": "歩いて数分の距離でも、必ず自家用車に乗って移動する" },
+        { "key": "C", "text": "案内サインを見ずに迷いながら、不要な移動を繰り返す" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活のスマートムーブ（移動の工夫）では、徒歩・自転車・公共交通機関の活用が推奨されています。短距離の移動は歩くことでCO2削減と健康づくりにつながります。"
+    },
+    "q1031_lawn_open": {
+      "category": "デコ活クイズ｜芝生と車道沿いの空間（1031）",
+      "question": "芝生や植栽と車道が隣り合う開放的な屋外空間で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "車に乗車中、停車や待ち時間があってもエンジンをかけたままにする" },
+        { "key": "B", "text": "ごみや空き缶・ペットボトルを芝生や道路脇に放置せず、持ち帰るか分別して捨てる" },
+        { "key": "C", "text": "芝生や木々の手入れ・保全に関心を持たず、草木を踏み荒らす" }
+      ],
+      "correct": "B",
+      "explanation": "ごみ拾いや適切な分別・持ち帰りは環境負荷を抑える基本行動です。あわせてアイドリングストップや緑地の保全も、地域の環境と脱炭素に貢献します。"
+    },
+    "q1032_crosswalk": {
+      "category": "デコ活クイズ｜横断歩道と建物の壁面（1032）",
+      "question": "横断歩道を渡って建物側へ移動するとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "横断歩道の手前で車が止まっても、急いで車に乗せてもらおうとする" },
+        { "key": "B", "text": "建物のツタや植栽を傷つけないように大切にしながら、安全に徒歩で横断歩道を渡る" },
+        { "key": "C", "text": "横断歩道がある場所でも、大きく遠回りして車道沿いを走り抜ける" }
+      ],
+      "correct": "B",
+      "explanation": "徒歩による移動は日常のCO2排出量を減らす手軽なアクションです。周囲の安全や自然・建物環境を大切にしながら、無理なく歩ける場面を増やしましょう。"
+    },
+    "q1033_piloti_shade": {
+      "category": "デコ活クイズ｜大きな屋根・ピロティの日陰（1033）",
+      "question": "強い日差しを遮る大きな屋根やピロティの下を通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "日陰がある場所でもわざと炎天下に出て、冷房を強く効かせた室内にすぐ逃げ込む" },
+        { "key": "B", "text": "屋根のある通路は雨や日差しを避けられるため、屋外移動や駐輪・歩行の動線として活用する" },
+        { "key": "C", "text": "昼間の明るい時間でも、屋根の下の照明をすべてつけっぱなしにする" }
+      ],
+      "correct": "B",
+      "explanation": "日差しや雨風をしのげる環境を上手に活用することで、移動しやすさや快適さが高まり、徒歩・自転車利用や省エネ行動の継続につながります。"
+    },
+    "q1034_slope_steps": {
+      "category": "デコ活クイズ｜手すり付き階段とスロープ（1034）",
+      "question": "階段と手すり・スロープがあるアプローチを通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "自分の体調や荷物の量に合わせて階段やスロープを選び、無理なく体を動かしながら移動する" },
+        { "key": "B", "text": "手すりや段差がある場所でも、周囲への配慮なく急いで割り込む" },
+        { "key": "C", "text": "少しの坂や階段でも、必ずエンジン付きの乗り物を使おうとする" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では、健康・快適につながる行動を前向きに取り入れることが大切です。自分のペースで階段や徒歩を取り入れることは、無理のない脱炭素行動になります。"
+    },
+    "q1035_plaza_light": {
+      "category": "デコ活クイズ｜広場の街灯と屋外空間（1035）",
+      "question": "広い広場や街灯があるエリアで、照明やエネルギーの使い方として脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "日中の明るい時間帯も、街灯や照明設備が不要に点灯していないか意識する" },
+        { "key": "B", "text": "省エネ設備があるからといって、電気や水を無駄に使ってもよいと考える" },
+        { "key": "C", "text": "屋外で出たごみは広場にそのまま置いて帰る" }
+      ],
+      "correct": "A",
+      "explanation": "必要なときに必要な分だけ使うという省エネの基本は、屋外の照明や設備にも通じます。日常的にエネルギーの使い方に目を向けることが脱炭素につながります。"
+    },
+    "q1036_loop_road": {
+      "category": "デコ活クイズ｜ロータリー・周回道路と広場（1036）",
+      "question": "周回道路やロータリーがある場所で、移動や乗り物の使い方として脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "目的地が決まっていないのに、車やバイクで周回道路を何度も走り回る" },
+        { "key": "B", "text": "車の乗り方を見直すときは、エコドライブを心がけたり、公共交通や徒歩・自転車への切り替えを検討したりする" },
+        { "key": "C", "text": "急発進・急加速を繰り返して、燃費が悪化しても気にしない" }
+      ],
+      "correct": "B",
+      "explanation": "デコ活では、ふんわりアクセルなどのエコドライブや、公共交通・徒歩・自転車の利用がCO2削減に効果的とされています。移動の質を高めることが大切です。"
+    },
+    "q1037_gate_trees": {
+      "category": "デコ活クイズ｜門柱・並木と広場（1037）",
+      "question": "門柱や木々が並ぶ広場を歩くとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "木の枝を折ったり、落ち葉やごみを散らかしたりする" },
+        { "key": "B", "text": "暑さや寒さを感じたら、すぐに空調に頼る前に木陰や風の通り道も意識する" },
+        { "key": "C", "text": "広場のゴミ箱に、家庭の燃えるごみや粗大ごみを無断で持ち込んで捨てる" }
+      ],
+      "correct": "B",
+      "explanation": "樹木や木陰、自然の風などの環境を活かすことは、体感の快適さや省エネ意識につながります。身近な緑や自然環境を大切にしましょう。"
+    },
+    "q1038_colonade_entry": {
+      "category": "デコ活クイズ｜回廊の入口と歩道（1038）",
+      "question": "アーチ状の天井が続く回廊の入口に差し掛かったとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "回廊を通る際、飲料は使い捨て容器を毎回買うのではなくマイボトルを活用する" },
+        { "key": "B", "text": "飲み終わったペットボトルや空き缶を、回廊の柱の影に隠して置いていく" },
+        { "key": "C", "text": "雨の日でも、回廊を使わずにわざと濡れるルートを選ぶ" }
+      ],
+      "correct": "A",
+      "explanation": "マイボトルの活用（デコ活ID 43）は、プラスチックごみの削減とCO2排出削減の両方に役立つ手軽な行動です。お出かけや移動の際にマイボトルを持ち歩きましょう。"
+    },
+    "q1040_colonade_walk": {
+      "category": "デコ活クイズ｜回廊と建物をつなぐ通路（1040）",
+      "question": "回廊を抜けて建物や次のエリアへ進むとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "建物に入ったら、使わない部屋の照明や空調をつけっぱなしにする" },
+        { "key": "B", "text": "ごみを出すときは、資源ごみと燃えるごみを混ぜて出す" },
+        { "key": "C", "text": "屋外の気持ちよい移動から室内に入っても、照明の消灯や適正温度の維持・分別などのデコ活行動を続ける" }
+      ],
+      "correct": "C",
+      "explanation": "屋外でのスマートムーブと、室内での省エネ・分別・節電などの行動をつなげることで、一日を通した脱炭素の効果が高まります。"
     }
   };
 
   const defaultScenesData = {
+    "scene1030": {
+      "title": "1030",
+      "panorama": "GS__1030.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1030_to_1031",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1031",
+          "label": "1031 へ移動"
+        }
+      ]
+    },
+    "scene1031": {
+      "title": "1031",
+      "panorama": "GS__1031.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1031_to_1032",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1032",
+          "label": "1032 へ移動"
+        },
+        {
+          "id": "hs_1031_to_1030",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1030",
+          "label": "1030 へ戻る"
+        }
+      ]
+    },
+    "scene1032": {
+      "title": "1032",
+      "panorama": "GS__1032.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1032_to_1033",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1033",
+          "label": "1033 へ移動"
+        },
+        {
+          "id": "hs_1032_to_1031",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1031",
+          "label": "1031 へ戻る"
+        }
+      ]
+    },
+    "scene1033": {
+      "title": "1033",
+      "panorama": "GS__1033.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1033_to_1034",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1034",
+          "label": "1034 へ移動"
+        },
+        {
+          "id": "hs_1033_to_1032",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1032",
+          "label": "1032 へ戻る"
+        }
+      ]
+    },
+    "scene1034": {
+      "title": "1034",
+      "panorama": "GS__1034.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1034_to_1035",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1035",
+          "label": "1035 へ移動"
+        },
+        {
+          "id": "hs_1034_to_1033",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1033",
+          "label": "1033 へ戻る"
+        }
+      ]
+    },
+    "scene1035": {
+      "title": "1035",
+      "panorama": "GS__1035.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1035_to_1036",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1036",
+          "label": "1036 へ移動"
+        },
+        {
+          "id": "hs_1035_to_1034",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1034",
+          "label": "1034 へ戻る"
+        }
+      ]
+    },
+    "scene1036": {
+      "title": "1036",
+      "panorama": "GS__1036.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1036_to_1037",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1037",
+          "label": "1037 へ移動"
+        },
+        {
+          "id": "hs_1036_to_1035",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1035",
+          "label": "1035 へ戻る"
+        }
+      ]
+    },
+    "scene1037": {
+      "title": "1037",
+      "panorama": "GS__1037.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1037_to_1038",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1038",
+          "label": "1038 へ移動"
+        },
+        {
+          "id": "hs_1037_to_1036",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1036",
+          "label": "1036 へ戻る"
+        }
+      ]
+    },
+    "scene1038": {
+      "title": "1038",
+      "panorama": "GS__1038.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1038_to_1040",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1040",
+          "label": "1040 へ移動"
+        },
+        {
+          "id": "hs_1038_to_1037",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1037",
+          "label": "1037 へ戻る"
+        }
+      ]
+    },
+    "scene1040": {
+      "title": "1040",
+      "panorama": "GS__1040.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1040_to_1056",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1056",
+          "label": "1056 へ移動"
+        },
+        {
+          "id": "hs_1040_to_1038",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1038",
+          "label": "1038 へ戻る"
+        }
+      ]
+    },
     "scene1056": {
       "title": "1056",
       "panorama": "GS__1056.JPG",
@@ -695,6 +994,13 @@
           "yaw": -154.1,
           "sceneId": "scene1057",
           "label": "1057 へ移動"
+        },
+        {
+          "id": "hs_1056_to_1040",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1040",
+          "label": "1040 へ戻る"
         }
       ]
     },
@@ -704,8 +1010,8 @@
       "hotSpots": [
         {
           "id": "hs_1057_to_1058",
-          "pitch": -10.4,
-          "yaw": -92.2,
+          "pitch": -54.7,
+          "yaw": -93.6,
           "sceneId": "scene1058",
           "label": "1058 へ移動"
         },
@@ -912,8 +1218,8 @@
         },
         {
           "id": "hs_68_to_1065",
-          "pitch": -15,
-          "yaw": 180,
+          "pitch": -19.5,
+          "yaw": -80,
           "sceneId": "scene1065",
           "label": "1065 へ戻る"
         }
@@ -982,33 +1288,123 @@
   };
 
   const defaultSceneQuizPins = {
+    "scene1030": [
+      { "id": "qz_1030_walk_path", "pitch": -6, "yaw": -45, "quizId": "q1030_walk_path", "tag": "クイズ：歩道と案内" }
+    ],
+    "scene1031": [
+      { "id": "qz_1031_lawn_open", "pitch": -8, "yaw": -35, "quizId": "q1031_lawn_open", "tag": "クイズ：芝生と車道" }
+    ],
+    "scene1032": [
+      { "id": "qz_1032_crosswalk", "pitch": -10, "yaw": 25, "quizId": "q1032_crosswalk", "tag": "クイズ：横断歩道" }
+    ],
+    "scene1033": [
+      { "id": "qz_1033_piloti_shade", "pitch": -5, "yaw": -40, "quizId": "q1033_piloti_shade", "tag": "クイズ：屋根と日陰" }
+    ],
+    "scene1034": [
+      { "id": "qz_1034_slope_steps", "pitch": -10, "yaw": -35, "quizId": "q1034_slope_steps", "tag": "クイズ：階段とスロープ" }
+    ],
+    "scene1035": [
+      { "id": "qz_1035_plaza_light", "pitch": 2, "yaw": -10, "quizId": "q1035_plaza_light", "tag": "クイズ：広場の街灯" }
+    ],
+    "scene1036": [
+      { "id": "qz_1036_loop_road", "pitch": -10, "yaw": 35, "quizId": "q1036_loop_road", "tag": "クイズ：周回道路" }
+    ],
+    "scene1037": [
+      { "id": "qz_1037_gate_trees", "pitch": -5, "yaw": -20, "quizId": "q1037_gate_trees", "tag": "クイズ：門柱と並木" }
+    ],
+    "scene1038": [
+      { "id": "qz_1038_colonade_entry", "pitch": -8, "yaw": -30, "quizId": "q1038_colonade_entry", "tag": "クイズ：回廊入口" }
+    ],
+    "scene1040": [
+      { "id": "qz_1040_colonade_walk", "pitch": -8, "yaw": 25, "quizId": "q1040_colonade_walk", "tag": "クイズ：回廊の移動" }
+    ],
     "scene1056": [
-      { "id": "qz_1056_elevator", "pitch": -8, "yaw": -65, "quizId": "elevator", "tag": "クイズ：エレベーター" }
+      {
+        "id": "qz_1056_elevator",
+        "pitch": -4.9,
+        "yaw": 7.9,
+        "quizId": "elevator",
+        "tag": "クイズ：エレベーター"
+      }
     ],
     "scene1057": [
-      { "id": "qz_1057_stairs", "pitch": -12, "yaw": -145, "quizId": "stairs", "tag": "クイズ：階段" }
+      {
+        "id": "qz_1057_stairs",
+        "pitch": -2.8,
+        "yaw": -91.4,
+        "quizId": "stairs",
+        "tag": "クイズ：階段"
+      }
     ],
     "scene1058": [
-      { "id": "qz_1058_window_sun", "pitch": 2, "yaw": -135, "quizId": "window_sun", "tag": "クイズ：窓と日差し" }
+      {
+        "id": "qz_1058_window_sun",
+        "pitch": 12.3,
+        "yaw": -85.5,
+        "quizId": "window_sun",
+        "tag": "クイズ：窓と日差し"
+      }
     ],
     "scene1059": [
-      { "id": "qz_1059_hall_light", "pitch": 12, "yaw": 55, "quizId": "hall_light", "tag": "クイズ：照明" }
+      {
+        "id": "qz_1059_hall_light",
+        "pitch": 18.9,
+        "yaw": 163.5,
+        "quizId": "hall_light",
+        "tag": "クイズ：照明"
+      }
     ],
     "scene1060": [
-      { "id": "qz_1060_atrium_hvac", "pitch": 8, "yaw": 115, "quizId": "atrium_hvac", "tag": "クイズ：吹き抜け空調" }
+      {
+        "id": "qz_1060_atrium_hvac",
+        "pitch": 44.6,
+        "yaw": 74.2,
+        "quizId": "atrium_hvac",
+        "tag": "クイズ：吹き抜け空調"
+      }
     ],
     "scene1061": [
-      { "id": "qz_1061_seasonal_wear", "pitch": -10, "yaw": 60, "quizId": "seasonal_wear", "tag": "クイズ：季節の服装" }
+      {
+        "id": "qz_1061_seasonal_wear",
+        "pitch": -0.1,
+        "yaw": 87,
+        "quizId": "seasonal_wear",
+        "tag": "クイズ：季節の服装"
+      }
     ],
     "scene1062": [
-      { "id": "qz_1062_window_insulation", "pitch": -6, "yaw": -135, "quizId": "window_insulation", "tag": "クイズ：窓辺の断熱" }
+      {
+        "id": "qz_1062_window_insulation",
+        "pitch": -6,
+        "yaw": -135,
+        "quizId": "window_insulation",
+        "tag": "クイズ：窓辺の断熱"
+      }
     ],
     "scene1063": [
-      { "id": "qz_1063_daily_habit", "pitch": -12, "yaw": 110, "quizId": "daily_habit", "tag": "クイズ：省エネ習慣" }
+      {
+        "id": "qz_1063_daily_habit",
+        "pitch": -10.5,
+        "yaw": 88.4,
+        "quizId": "daily_habit",
+        "tag": "クイズ：省エネ習慣"
+      }
     ],
     "scene1065": [
-      { "id": "qz_1065_smart_move", "pitch": -10, "yaw": -5, "quizId": "smart_move", "tag": "クイズ：移動の工夫" },
-      { "id": "qz_1065_info_sharing", "pitch": 4, "yaw": 32, "quizId": "info_sharing", "tag": "クイズ：意識共有" }
+      {
+        "id": "qz_1065_smart_move",
+        "pitch": 2.4,
+        "yaw": -129.4,
+        "quizId": "smart_move",
+        "tag": "クイズ：移動の工夫"
+      },
+      {
+        "id": "qz_1065_info_sharing",
+        "pitch": -1.2,
+        "yaw": -170.3,
+        "quizId": "info_sharing",
+        "tag": "クイズ：意識共有"
+      }
     ],
     "scene66": [
       {
@@ -1077,7 +1473,6 @@
   let scenesData = loadStorage(STORAGE_SCENES_KEY, defaultScenesData);
   let sceneQuizPins = loadStorage(STORAGE_QUIZ_KEY, defaultSceneQuizPins);
 
-  // 正解済みクイズID管理（同じquizIdの問題に正解すると全シーンで該当ピンが非表示になる）
   const solvedQuizIds = new Set();
 
   let isEditMode = false;
@@ -1090,9 +1485,6 @@
     </svg>
   `;
 
-  // ==========================================
-  // 正解済みクイズの表示状態同期（同一問題の連動非表示・エアコン連動非表示など）
-  // ==========================================
   const progressBadge = document.getElementById('progressBadge');
 
   function syncSolvedQuizVisibility() {
@@ -1105,9 +1497,6 @@
     progressBadge.textContent = `脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`;
   }
 
-  // ==========================================
-  // クイズモーダル制御
-  // ==========================================
   const quizBackdrop = document.getElementById('quizModalBackdrop');
   const quizCategoryEl = document.getElementById('quizCategory');
   const quizQuestionEl = document.getElementById('quizQuestion');
@@ -1174,9 +1563,6 @@
     if (e.target === quizBackdrop) closeQuizModal();
   });
 
-  // ==========================================
-  // ホットスポット描画関数（移動矢印・ゴースト・クイズピン）
-  // ==========================================
   function createGhostMoveHotspot(hotSpotDiv) {
     hotSpotDiv.classList.add('sv-hotspot', 'ghost');
     const plane = document.createElement('div');
@@ -1334,7 +1720,7 @@
 
   const viewer = pannellum.viewer('panorama', {
     "default": {
-      "firstScene": "scene1056",
+      "firstScene": "scene1030",
       "autoLoad": true,
       "sceneFadeDuration": 700,
       "showControls": true,
@@ -1364,9 +1750,6 @@
     ghostIds = [];
   }
 
-  // ==========================================
-  // パノラマクリック時の移動処理（移動矢印・クイズピン共通）
-  // ==========================================
   const panoEl = document.getElementById('panorama');
   let downX = 0;
   let downY = 0;
@@ -1437,9 +1820,6 @@
     syncSolvedQuizVisibility();
   });
 
-  // ==========================================
-  // ボタン操作
-  // ==========================================
   const toggleEditBtn = document.getElementById('toggleEditBtn');
   const saveBtn = document.getElementById('saveBtn');
   const copyConfigBtn = document.getElementById('copyConfigBtn');
