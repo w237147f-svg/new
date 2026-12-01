@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>360° パノラマビューア</title>
-  <!-- PannellumのCSSとJSをCDNから読み込み -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <style>
@@ -24,99 +23,530 @@
       width: 100vw;
       height: 100vh;
     }
-    /* ストリートビュー風の移動アイコンデザイン */
-    .custom-hotspot {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+
+    /* ==========================================
+       編集コントロールパネル（右上）
+       ========================================== */
+    .editor-toolbar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .editor-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 20, 20, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition: all 0.2s ease;
+      color: #fff;
+    }
+
+    .btn-toggle {
+      background: #4b5563;
+    }
+    .btn-toggle.active {
+      background: #f59e0b;
+      color: #111827;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-save {
+      background: #10b981;
+      display: none;
+    }
+    .btn-save.visible {
+      display: inline-block;
+    }
+    .btn-save:hover {
+      background: #059669;
+    }
+
+    .btn-sub {
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      padding: 7px 10px;
+      display: none;
+    }
+    .btn-sub.visible {
+      display: inline-block;
+    }
+    .btn-sub:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .editor-guide {
+      background: rgba(20, 20, 20, 0.85);
+      backdrop-filter: blur(6px);
+      color: #f9fafb;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 3px solid #f59e0b;
+      max-width: 300px;
+      line-height: 1.5;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .editor-guide.visible {
+      display: block;
+    }
+
+    /* ==========================================
+       Googleストリートビュー風の移動アイコン
+       ========================================== */
+    .sv-hotspot {
+      width: 72px;
+      height: 72px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 220px;
+      user-select: none;
+    }
+
+    .sv-arrow-plane {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 70%, rgba(255, 255, 255, 0.05) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.7);
+      transform: rotateX(55deg);
+      transform-style: preserve-3d;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .custom-hotspot:hover {
-      transform: scale(1.15);
-      background: rgba(255, 255, 255, 0.6);
+
+    .sv-arrow-plane svg {
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.95);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+      transition: transform 0.25s ease;
     }
-    .custom-hotspot::after {
-      content: "▲";
+
+    .sv-hotspot:hover .sv-arrow-plane {
+      transform: rotateX(48deg) scale(1.16) translateY(-4px);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.35) 75%, rgba(255, 255, 255, 0.1) 100%);
+    }
+
+    /* 編集モード中のアイコン表示 */
+    body.edit-mode .sv-arrow-plane {
+      border: 2px dashed rgba(255, 255, 255, 0.9);
+    }
+
+    /* 選択中の移動アイコン（強調表示） */
+    .sv-hotspot.selected .sv-arrow-plane {
+      background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.85) 0%, rgba(245, 158, 11, 0.45) 75%, rgba(245, 158, 11, 0.2) 100%);
+      border: 3px solid #fef08a;
+      box-shadow:
+        0 0 22px rgba(245, 158, 11, 0.95),
+        inset 0 2px 8px rgba(255, 255, 255, 0.9);
+      transform: rotateX(45deg) scale(1.22);
+    }
+
+    /* 保存前の「元の位置」を示すゴースト表示 */
+    .sv-hotspot.ghost {
+      pointer-events: none;
+      opacity: 0.38;
+    }
+    .sv-hotspot.ghost .sv-arrow-plane {
+      border: 2px dotted #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* ラベル表示 */
+    .sv-label {
+      margin-top: -6px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: rgba(20, 20, 20, 0.78);
+      backdrop-filter: blur(4px);
       color: #fff;
-      font-size: 16px;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .sv-hotspot:hover .sv-label,
+    body.edit-mode .sv-label {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
 
+<!-- 右上の編集コントロールUI -->
+<div class="editor-toolbar">
+  <div class="editor-buttons">
+    <button id="toggleEditBtn" class="btn btn-toggle">編集: OFF</button>
+    <button id="saveBtn" class="btn btn-save">保存</button>
+    <button id="copyConfigBtn" class="btn btn-sub" title="GitHub更新用の座標コードをコピー">設定コピー</button>
+    <button id="resetBtn" class="btn btn-sub" title="保存した配置を初期状態に戻す">初期化</button>
+  </div>
+  <div id="editorGuide" class="editor-guide">
+    ① 動かしたい矢印をタップして選択<br>
+    ② 移動先の位置をクリック<br>
+    ③「保存」を押すと固定されます
+  </div>
+</div>
+
 <div id="panorama"></div>
 
 <script>
-  // カスタムホットスポットの描画関数
-  function createArrowHotspot(hotSpotDiv, args) {
-    hotSpotDiv.classList.add('custom-hotspot');
-    if (args && args.label) {
-      hotSpotDiv.title = args.label;
+  const STORAGE_KEY = 'panorama_hotspots_v1';
+
+  // 初期シーン・ホットスポット定義
+  const defaultScenesData = {
+    "scene66": {
+      "title": "66",
+      "panorama": "66.jpg",
+      "hotSpots": [
+        { "id": "hs_66_to_68",  "pitch": -15, "yaw": -36, "sceneId": "scene68",  "label": "68 へ移動" },
+        { "id": "hs_66_to_200", "pitch": -15, "yaw": -12, "sceneId": "scene200", "label": "200 へ移動" },
+        { "id": "hs_66_to_201", "pitch": -15, "yaw": 12,  "sceneId": "scene201", "label": "201 へ移動" },
+        { "id": "hs_66_to_203", "pitch": -15, "yaw": 36,  "sceneId": "scene203", "label": "203 へ移動" }
+      ]
+    },
+    "scene68": {
+      "title": "68",
+      "panorama": "68.jpg",
+      "hotSpots": [
+        { "id": "hs_68_to_201", "pitch": -15, "yaw": 0,   "sceneId": "scene201", "label": "201 へ移動" },
+        { "id": "hs_68_to_66",  "pitch": -15, "yaw": 180, "sceneId": "scene66",  "label": "66 へ戻る" }
+      ]
+    },
+    "scene200": {
+      "title": "200",
+      "panorama": "200.jpg",
+      "hotSpots": [
+        { "id": "hs_200_to_203", "pitch": -15, "yaw": 0,   "sceneId": "scene203", "label": "203 へ移動" },
+        { "id": "hs_200_to_66",  "pitch": -15, "yaw": 180, "sceneId": "scene66",  "label": "66 へ戻る" }
+      ]
+    },
+    "scene201": {
+      "title": "201",
+      "panorama": "201.jpg",
+      "hotSpots": [
+        { "id": "hs_201_to_66", "pitch": -15, "yaw": -12, "sceneId": "scene66", "label": "66 へ戻る" },
+        { "id": "hs_201_to_68", "pitch": -15, "yaw": 168, "sceneId": "scene68", "label": "68 へ戻る" }
+      ]
+    },
+    "scene203": {
+      "title": "203",
+      "panorama": "203.jpg",
+      "hotSpots": [
+        { "id": "hs_203_to_66",  "pitch": -15, "yaw": -12, "sceneId": "scene66",  "label": "66 へ戻る" },
+        { "id": "hs_203_to_200", "pitch": -15, "yaw": 168, "sceneId": "scene200", "label": "200 へ戻る" }
+      ]
     }
+  };
+
+  // 保存済みデータがあれば読み込み、なければ初期データを使用
+  function loadScenesData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (e) {
+      console.warn('保存データの読み込みに失敗しました:', e);
+    }
+    return JSON.parse(JSON.stringify(defaultScenesData));
   }
 
-  // パノラマビューアの初期化
-  const viewer = pannellum.viewer('panorama', {
-    "default": {
-      "firstScene": "room1",
-      "autoLoad": true,
-      "sceneFadeDuration": 800,
-      "showControls": true,
-      "compass": false
-    },
-    "scenes": {
-      "room1": {
-        "title": "ルーム 1",
+  let scenesData = loadScenesData();
+  let isEditMode = false;
+  let selectedHotspotId = null;
+  let ghostIds = []; // 保存前の元の位置マーカーIDリスト
+
+  // ゴースト（元の位置の仮表示）を描画する関数
+  function createGhostHotspot(hotSpotDiv, args) {
+    hotSpotDiv.classList.add('sv-hotspot', 'ghost');
+    const plane = document.createElement('div');
+    plane.className = 'sv-arrow-plane';
+    plane.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"></polyline></svg>`;
+    hotSpotDiv.appendChild(plane);
+  }
+
+  // ストリートビュー風移動アイコンの描画関数
+  function createStreetViewHotspot(hotSpotDiv, args) {
+    hotSpotDiv.classList.add('sv-hotspot');
+    hotSpotDiv.dataset.hotspotId = args.id;
+
+    if (selectedHotspotId === args.id) {
+      hotSpotDiv.classList.add('selected');
+    }
+
+    const plane = document.createElement('div');
+    plane.className = 'sv-arrow-plane';
+    plane.innerHTML = `
+      <svg viewBox="0 0 24 24">
+        <polyline points="6 15 12 9 18 15"></polyline>
+      </svg>
+    `;
+    hotSpotDiv.appendChild(plane);
+
+    if (args.label) {
+      const label = document.createElement('div');
+      label.className = 'sv-label';
+      label.textContent = args.label;
+      hotSpotDiv.appendChild(label);
+    }
+
+    // アイコンクリック時の処理
+    hotSpotDiv.addEventListener('click', (e) => {
+      e.stopPropagation();
+
+      if (isEditMode) {
+        // 編集ON時：シーン移動せず、このアイコンを選択状態にする
+        if (selectedHotspotId === args.id) {
+          selectedHotspotId = null;
+        } else {
+          selectedHotspotId = args.id;
+        }
+        updateSelectedVisuals();
+      } else {
+        // 編集OFF時：通常通りシーン移動
+        viewer.loadScene(args.targetSceneId, 'same', 'same');
+      }
+    });
+  }
+
+  // 選択中アイコンの見た目（光る枠）を更新
+  function updateSelectedVisuals() {
+    document.querySelectorAll('.sv-hotspot').forEach((el) => {
+      if (el.dataset.hotspotId === selectedHotspotId) {
+        el.classList.add('selected');
+      } else {
+        el.classList.remove('selected');
+      }
+    });
+  }
+
+  // Pannellum用のホットスポットオブジェクトを生成
+  function buildPannellumHotspot(hs) {
+    return {
+      "id": hs.id,
+      "pitch": hs.pitch,
+      "yaw": hs.yaw,
+      "type": "info", // クリック制御を自前で行うためinfoを使用
+      "createTooltipFunc": createStreetViewHotspot,
+      "createTooltipArgs": {
+        "id": hs.id,
+        "label": hs.label,
+        "targetSceneId": hs.sceneId
+      }
+    };
+  }
+
+  // 初期ビューア構築用のscenesオブジェクト生成
+  function buildInitialScenesConfig() {
+    const configScenes = {};
+    for (const [sceneKey, sceneObj] of Object.entries(scenesData)) {
+      configScenes[sceneKey] = {
+        "title": sceneObj.title,
         "type": "equirectangular",
-        "panorama": "66.jpg",
+        "panorama": sceneObj.panorama,
         "yaw": 0,
         "pitch": 0,
         "hfov": 100,
-        "hotSpots": [
-          // 他の画像（例: 67.jpg）へ移動する矢印を追加したい場合は、以下のコメントを外して設定します
-          /*
-          {
-            "pitch": -10,
-            "yaw": 30,
-            "type": "scene",
-            "sceneId": "room2",
-            "targetYaw": "same",
-            "targetPitch": "same",
-            "createTooltipFunc": createArrowHotspot,
-            "createTooltipArgs": { "label": "奥へ進む" }
-          }
-          */
-        ]
-      }
-      // 2枚目以降のシーンを追加する例:
-      /*
-      ,"room2": {
-        "title": "ルーム 2",
-        "type": "equirectangular",
-        "panorama": "67.jpg",
-        "hotSpots": [
-          {
-            "pitch": -10,
-            "yaw": -150,
-            "type": "scene",
-            "sceneId": "room1",
-            "targetYaw": "same",
-            "targetPitch": "same",
-            "createTooltipFunc": createArrowHotspot,
-            "createTooltipArgs": { "label": "手前へ戻る" }
-          }
-        ]
-      }
-      */
+        "hotSpots": sceneObj.hotSpots.map(buildPannellumHotspot)
+      };
     }
+    return configScenes;
+  }
+
+  // ビューア初期化
+  const viewer = pannellum.viewer('panorama', {
+    "default": {
+      "firstScene": "scene66",
+      "autoLoad": true,
+      "sceneFadeDuration": 700,
+      "showControls": true,
+      "compass": false
+    },
+    "scenes": buildInitialScenesConfig()
+  });
+
+  // シーン切り替え時に選択状態やゴーストをクリア
+  viewer.on('scenechange', () => {
+    selectedHotspotId = null;
+    clearGhosts();
+    updateSelectedVisuals();
+  });
+
+  // ゴースト（元の位置マーカー）をすべて削除
+  function clearGhosts() {
+    const currentScene = viewer.getScene();
+    ghostIds.forEach((gid) => {
+      try {
+        viewer.removeHotSpot(gid, currentScene);
+      } catch (e) {}
+    });
+    ghostIds = [];
+  }
+
+  // ==========================================
+  // パノラマクリック時の移動処理（ドラッグと区別）
+  // ==========================================
+  const panoEl = document.getElementById('panorama');
+  let downX = 0;
+  let downY = 0;
+
+  panoEl.addEventListener('mousedown', (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+
+  panoEl.addEventListener('mouseup', (e) => {
+    // 編集モードOFF、またはアイコン未選択なら何もしない
+    if (!isEditMode || !selectedHotspotId) return;
+
+    // 移動アイコン自体やコントロールUI上のクリックは除外
+    if (e.target.closest('.sv-hotspot') || e.target.closest('.pnlm-controls-container')) return;
+
+    // 5px以上動かした場合は視点回転のドラッグとみなして無視
+    const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (moveDist > 5) return;
+
+    // クリックした画面位置からパノラマ座標 (pitch, yaw) を取得
+    const coords = viewer.mouseEventToCoords(e);
+    if (!coords) return;
+
+    const newPitch = Math.round(coords[0] * 10) / 10;
+    const newYaw = Math.round(coords[1] * 10) / 10;
+    const currentScene = viewer.getScene();
+    const sceneObj = scenesData[currentScene];
+    const targetHs = sceneObj.hotSpots.find(h => h.id === selectedHotspotId);
+
+    if (!targetHs) return;
+
+    // 元の位置に半透明ゴーストを表示（保存ボタンを押すと消える）
+    const ghostId = 'ghost_' + targetHs.id + '_' + Date.now();
+    ghostIds.push(ghostId);
+    viewer.addHotSpot({
+      "id": ghostId,
+      "pitch": targetHs.pitch,
+      "yaw": targetHs.yaw,
+      "type": "info",
+      "createTooltipFunc": createGhostHotspot
+    }, currentScene);
+
+    // データを新しい座標へ更新
+    targetHs.pitch = newPitch;
+    targetHs.yaw = newYaw;
+
+    // 古い位置のアイコンを削除し、新しい位置に再配置
+    viewer.removeHotSpot(targetHs.id, currentScene);
+    viewer.addHotSpot(buildPannellumHotspot(targetHs), currentScene);
+    updateSelectedVisuals();
+  });
+
+  // ==========================================
+  // ボタン操作（編集ON/OFF・保存・コピー・初期化）
+  // ==========================================
+  const toggleEditBtn = document.getElementById('toggleEditBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const copyConfigBtn = document.getElementById('copyConfigBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const editorGuide = document.getElementById('editorGuide');
+
+  // 編集ON / OFF 切り替え
+  toggleEditBtn.addEventListener('click', () => {
+    isEditMode = !isEditMode;
+
+    if (isEditMode) {
+      document.body.classList.add('edit-mode');
+      toggleEditBtn.textContent = '編集: ON';
+      toggleEditBtn.classList.add('active');
+      saveBtn.classList.add('visible');
+      copyConfigBtn.classList.add('visible');
+      resetBtn.classList.add('visible');
+      editorGuide.classList.add('visible');
+    } else {
+      document.body.classList.remove('edit-mode');
+      toggleEditBtn.textContent = '編集: OFF';
+      toggleEditBtn.classList.remove('active');
+      saveBtn.classList.remove('visible');
+      copyConfigBtn.classList.remove('visible');
+      resetBtn.classList.remove('visible');
+      editorGuide.classList.remove('visible');
+      selectedHotspotId = null;
+      updateSelectedVisuals();
+    }
+  });
+
+  // 保存ボタン：位置を固定し、元の位置マーカーを削除して保存
+  saveBtn.addEventListener('click', () => {
+    clearGhosts();
+    selectedHotspotId = null;
+    updateSelectedVisuals();
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scenesData));
+      const originalText = saveBtn.textContent;
+      saveBtn.textContent = '保存しました！';
+      setTimeout(() => {
+        saveBtn.textContent = originalText;
+      }, 1500);
+    } catch (e) {
+      alert('保存に失敗しました: ' + e.message);
+    }
+  });
+
+  // GitHub公開用の設定コードをコピー
+  copyConfigBtn.addEventListener('click', () => {
+    const codeText = `const defaultScenesData = ${JSON.stringify(scenesData, null, 2)};`;
+    navigator.clipboard.writeText(codeText).then(() => {
+      const originalText = copyConfigBtn.textContent;
+      copyConfigBtn.textContent = 'コピー完了';
+      setTimeout(() => {
+        copyConfigBtn.textContent = originalText;
+      }, 1500);
+    });
+  });
+
+  // 初期位置に戻す
+  resetBtn.addEventListener('click', () => {
+    if (!confirm('保存した位置をすべて初期配置に戻しますか？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
   });
 </script>
 
