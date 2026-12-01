@@ -25,13 +25,20 @@
     }
 
     /* ==========================================
-       現在シーン表示バッジ（左上）
+       現在シーン・進捗表示バッジ（左上）
        ========================================== */
-    .scene-badge {
+    .top-left-hud {
       position: fixed;
       top: 16px;
       left: 16px;
       z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .scene-badge, .progress-badge {
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
       color: #f8fafc;
@@ -42,7 +49,13 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
+      width: fit-content;
+    }
+
+    .progress-badge {
+      font-size: 12px;
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     /* ==========================================
@@ -123,7 +136,7 @@
       padding: 8px 12px;
       border-radius: 8px;
       border-left: 3px solid #f59e0b;
-      max-width: 300px;
+      max-width: 310px;
       line-height: 1.5;
       display: none;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -246,6 +259,15 @@
       user-select: none;
     }
 
+    /* 正解済み（非表示状態）：通常時は完全に消し、編集中のみ薄く表示 */
+    .quiz-hotspot.solved {
+      display: none;
+    }
+    body.edit-mode .quiz-hotspot.solved {
+      display: flex;
+      opacity: 0.5;
+    }
+
     .quiz-pin {
       width: 42px;
       height: 42px;
@@ -259,12 +281,33 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(16, 185, 129, 0.65);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .quiz-hotspot:hover .quiz-pin {
       transform: scale(1.15) translateY(-2px);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(52, 211, 153, 0.9);
+    }
+
+    body.edit-mode .quiz-pin {
+      border-style: dashed;
+    }
+
+    .quiz-hotspot.selected .quiz-pin {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: 3px solid #fef08a;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.95), 0 6px 16px rgba(0, 0, 0, 0.6);
+      transform: scale(1.22) translateY(-3px);
+    }
+
+    .quiz-hotspot.ghost {
+      pointer-events: none;
+      opacity: 0.42;
+    }
+    .quiz-hotspot.ghost .quiz-pin {
+      background: rgba(239, 68, 68, 0.35);
+      border: 2px dotted #f87171;
+      box-shadow: none;
     }
 
     .quiz-tag {
@@ -278,6 +321,12 @@
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .quiz-hotspot.selected .quiz-tag {
+      background: rgba(120, 53, 15, 0.92);
+      border-color: #fde047;
+      color: #fef9c3;
     }
 
     /* ==========================================
@@ -419,7 +468,10 @@
 </head>
 <body>
 
-<div id="sceneBadge" class="scene-badge">シーン: 66</div>
+<div class="top-left-hud">
+  <div id="sceneBadge" class="scene-badge">シーン: 66</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 5 問</div>
+</div>
 
 <!-- 右上の編集コントロールUI -->
 <div class="editor-toolbar">
@@ -427,12 +479,12 @@
     <button id="toggleEditBtn" class="btn btn-toggle">編集: OFF</button>
     <button id="saveBtn" class="btn btn-save">保存</button>
     <button id="copyConfigBtn" class="btn btn-sub" title="GitHub更新用の座標コードをコピー">設定コピー</button>
-    <button id="resetBtn" class="btn btn-sub" title="保存した配置を初期状態に戻す">初期化</button>
+    <button id="resetBtn" class="btn btn-sub" title="保存した配置とクイズ進捗を初期状態に戻す">初期化</button>
   </div>
   <div id="editorGuide" class="editor-guide">
-    ① 動かしたい矢印をタップして選択<br>
+    ① 動かしたい矢印または？ピンをタップして選択<br>
     ② 移動先の位置をクリック<br>
-    ③「保存」を押すと固定されます
+    ③「保存」を押すと元の位置が消えて固定されます
   </div>
 </div>
 
@@ -457,7 +509,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'panorama_hotspots_v3';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v5';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v5';
 
   // デコ活データベースv.1.1に基づく全5問（水道・コピー機・エアコン・テレビ・ごみ箱）
   const quizzesData = {
@@ -518,28 +571,28 @@
     }
   };
 
-  // 各シーンに配置するクイズピン定義
-  const sceneQuizPins = {
+  // ご指定のシーン別クイズピン定義
+  // ・66：ごみ箱のみ
+  // ・200：エアコンのみ
+  // ・68：水道とエアコン
+  // ・201：テレビのみ
+  // ・203：コピー機のみ
+  const defaultSceneQuizPins = {
     "scene66": [
-      { "id": "qz_66_water",  "pitch": -6,  "yaw": -155, "quizId": "water",  "tag": "クイズ：水道" },
-      { "id": "qz_66_tv",     "pitch": -4,  "yaw": -118, "quizId": "tv",     "tag": "クイズ：テレビ" },
-      { "id": "qz_66_aircon", "pitch": 22,  "yaw": 15,   "quizId": "aircon", "tag": "クイズ：エアコン" }
-    ],
-    "scene68": [
-      { "id": "qz_68_water",  "pitch": -8,  "yaw": 122,  "quizId": "water",  "tag": "クイズ：水道" },
-      { "id": "qz_68_aircon", "pitch": 18,  "yaw": 42,   "quizId": "aircon", "tag": "クイズ：エアコン" }
+      { "id": "qz_66_trash",  "pitch": -14, "yaw": -85, "quizId": "trash",  "tag": "クイズ：ごみ箱" }
     ],
     "scene200": [
-      { "id": "qz_200_trash", "pitch": -14, "yaw": -82,  "quizId": "trash",  "tag": "クイズ：ごみ箱" },
-      { "id": "qz_200_tv",    "pitch": -6,  "yaw": -115, "quizId": "tv",     "tag": "クイズ：テレビ" }
+      { "id": "qz_200_aircon","pitch": 20,  "yaw": 95,  "quizId": "aircon", "tag": "クイズ：エアコン" }
+    ],
+    "scene68": [
+      { "id": "qz_68_water",  "pitch": -8,  "yaw": 122, "quizId": "water",  "tag": "クイズ：水道" },
+      { "id": "qz_68_aircon", "pitch": 18,  "yaw": 42,  "quizId": "aircon", "tag": "クイズ：エアコン" }
     ],
     "scene201": [
-      { "id": "qz_201_tv",    "pitch": -5,  "yaw": 25,   "quizId": "tv",     "tag": "クイズ：テレビ" },
-      { "id": "qz_201_aircon","pitch": 20,  "yaw": -55,  "quizId": "aircon", "tag": "クイズ：エアコン" }
+      { "id": "qz_201_tv",    "pitch": -5,  "yaw": 25,  "quizId": "tv",     "tag": "クイズ：テレビ" }
     ],
     "scene203": [
-      { "id": "qz_203_copier","pitch": -8,  "yaw": 5,    "quizId": "copier", "tag": "クイズ：コピー機" },
-      { "id": "qz_203_aircon","pitch": 22,  "yaw": -65,  "quizId": "aircon", "tag": "クイズ：エアコン" }
+      { "id": "qz_203_copier","pitch": -8,  "yaw": 5,   "quizId": "copier", "tag": "クイズ：コピー機" }
     ]
   };
 
@@ -661,21 +714,24 @@
     }
   };
 
-  function loadScenesData() {
+  function loadStorage(key, fallbackObj) {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
+      const saved = localStorage.getItem(key);
+      if (saved) return JSON.parse(saved);
     } catch (e) {
       console.warn('保存データの読み込みに失敗しました:', e);
     }
-    return JSON.parse(JSON.stringify(defaultScenesData));
+    return JSON.parse(JSON.stringify(fallbackObj));
   }
 
-  let scenesData = loadScenesData();
+  let scenesData = loadStorage(STORAGE_SCENES_KEY, defaultScenesData);
+  let sceneQuizPins = loadStorage(STORAGE_QUIZ_KEY, defaultSceneQuizPins);
+
+  // 正解済みクイズID管理（airconが正解されると200と68の両方で非表示になる）
+  const solvedQuizIds = new Set();
+
   let isEditMode = false;
-  let selectedHotspotId = null;
+  let selectedTarget = null;
   let ghostIds = [];
 
   const arrowSvgMarkup = `
@@ -683,6 +739,23 @@
       <polyline points="5 15 12 8 19 15"></polyline>
     </svg>
   `;
+
+  // ==========================================
+  // 正解済みクイズの表示状態同期（エアコン問題の連動非表示など）
+  // ==========================================
+  const progressBadge = document.getElementById('progressBadge');
+
+  function syncSolvedQuizVisibility() {
+    // 画面上のクイズピンに対して正解済みクラスを反映
+    document.querySelectorAll('.quiz-hotspot:not(.ghost)').forEach((el) => {
+      const qid = el.dataset.quizId;
+      el.classList.toggle('solved', solvedQuizIds.has(qid));
+    });
+
+    // 全5種類（trash, aircon, water, tv, copier）の正解数を表示
+    const totalKinds = Object.keys(quizzesData).length;
+    progressBadge.textContent = `脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`;
+  }
 
   // ==========================================
   // クイズモーダル制御
@@ -721,6 +794,10 @@
           btn.classList.add('correct');
           quizVerdictEl.textContent = `正解！（${quiz.correct}）`;
           quizVerdictEl.className = 'quiz-verdict ok';
+
+          // 正解済みとして登録（airconの場合は200・68どちらで正解しても両方非表示になる）
+          solvedQuizIds.add(quizId);
+          syncSolvedQuizVisibility();
         } else {
           btn.classList.add('wrong');
           allBtns.forEach((b) => {
@@ -753,7 +830,7 @@
   // ==========================================
   // ホットスポット描画関数（移動矢印・ゴースト・クイズピン）
   // ==========================================
-  function createGhostHotspot(hotSpotDiv) {
+  function createGhostMoveHotspot(hotSpotDiv) {
     hotSpotDiv.classList.add('sv-hotspot', 'ghost');
     const plane = document.createElement('div');
     plane.className = 'sv-arrow-plane';
@@ -761,11 +838,23 @@
     hotSpotDiv.appendChild(plane);
   }
 
+  function createGhostQuizHotspot(hotSpotDiv, args) {
+    hotSpotDiv.classList.add('quiz-hotspot', 'ghost');
+    const pin = document.createElement('div');
+    pin.className = 'quiz-pin';
+    pin.textContent = '？';
+    const tag = document.createElement('div');
+    tag.className = 'quiz-tag';
+    tag.textContent = args && args.tag ? args.tag : '元の位置';
+    hotSpotDiv.appendChild(pin);
+    hotSpotDiv.appendChild(tag);
+  }
+
   function createStreetViewHotspot(hotSpotDiv, args) {
     hotSpotDiv.classList.add('sv-hotspot');
     hotSpotDiv.dataset.hotspotId = args.id;
 
-    if (selectedHotspotId === args.id) {
+    if (selectedTarget && selectedTarget.kind === 'move' && selectedTarget.id === args.id) {
       hotSpotDiv.classList.add('selected');
     }
 
@@ -785,7 +874,11 @@
       e.stopPropagation();
 
       if (isEditMode) {
-        selectedHotspotId = (selectedHotspotId === args.id) ? null : args.id;
+        if (selectedTarget && selectedTarget.kind === 'move' && selectedTarget.id === args.id) {
+          selectedTarget = null;
+        } else {
+          selectedTarget = { kind: 'move', id: args.id };
+        }
         updateSelectedVisuals();
       } else {
         viewer.loadScene(args.targetSceneId, 'same', 'same');
@@ -795,6 +888,18 @@
 
   function createQuizHotspot(hotSpotDiv, args) {
     hotSpotDiv.classList.add('quiz-hotspot');
+    hotSpotDiv.dataset.quizPinId = args.id;
+    hotSpotDiv.dataset.quizId = args.quizId;
+
+    // すでに正解済みのクイズ（例：airconを別シーンで正解済み）なら非表示クラスを付与
+    if (solvedQuizIds.has(args.quizId)) {
+      hotSpotDiv.classList.add('solved');
+    }
+
+    if (selectedTarget && selectedTarget.kind === 'quiz' && selectedTarget.id === args.id) {
+      hotSpotDiv.classList.add('selected');
+    }
+
     const pin = document.createElement('div');
     pin.className = 'quiz-pin';
     pin.textContent = '？';
@@ -808,22 +913,32 @@
 
     hotSpotDiv.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isEditMode) return;
-      openQuizModal(args.quizId);
-    });
-  }
 
-  function updateSelectedVisuals() {
-    document.querySelectorAll('.sv-hotspot').forEach((el) => {
-      if (el.dataset.hotspotId === selectedHotspotId) {
-        el.classList.add('selected');
+      if (isEditMode) {
+        if (selectedTarget && selectedTarget.kind === 'quiz' && selectedTarget.id === args.id) {
+          selectedTarget = null;
+        } else {
+          selectedTarget = { kind: 'quiz', id: args.id };
+        }
+        updateSelectedVisuals();
       } else {
-        el.classList.remove('selected');
+        openQuizModal(args.quizId);
       }
     });
   }
 
-  function buildPannellumHotspot(hs) {
+  function updateSelectedVisuals() {
+    document.querySelectorAll('.sv-hotspot:not(.ghost)').forEach((el) => {
+      const isSel = selectedTarget && selectedTarget.kind === 'move' && el.dataset.hotspotId === selectedTarget.id;
+      el.classList.toggle('selected', Boolean(isSel));
+    });
+    document.querySelectorAll('.quiz-hotspot:not(.ghost)').forEach((el) => {
+      const isSel = selectedTarget && selectedTarget.kind === 'quiz' && el.dataset.quizPinId === selectedTarget.id;
+      el.classList.toggle('selected', Boolean(isSel));
+    });
+  }
+
+  function buildPannellumMoveHotspot(hs) {
     return {
       "id": hs.id,
       "pitch": hs.pitch,
@@ -838,7 +953,7 @@
     };
   }
 
-  function buildQuizPannellumHotspot(qz) {
+  function buildPannellumQuizHotspot(qz) {
     return {
       "id": qz.id,
       "pitch": qz.pitch,
@@ -846,6 +961,7 @@
       "type": "info",
       "createTooltipFunc": createQuizHotspot,
       "createTooltipArgs": {
+        "id": qz.id,
         "quizId": qz.quizId,
         "tag": qz.tag
       }
@@ -855,8 +971,8 @@
   function buildInitialScenesConfig() {
     const configScenes = {};
     for (const [sceneKey, sceneObj] of Object.entries(scenesData)) {
-      const moveSpots = sceneObj.hotSpots.map(buildPannellumHotspot);
-      const quizSpots = (sceneQuizPins[sceneKey] || []).map(buildQuizPannellumHotspot);
+      const moveSpots = sceneObj.hotSpots.map(buildPannellumMoveHotspot);
+      const quizSpots = (sceneQuizPins[sceneKey] || []).map(buildPannellumQuizHotspot);
       configScenes[sceneKey] = {
         "title": sceneObj.title,
         "type": "equirectangular",
@@ -886,9 +1002,10 @@
   viewer.on('scenechange', (sceneId) => {
     const title = (scenesData[sceneId] && scenesData[sceneId].title) || sceneId;
     sceneBadge.textContent = `シーン: ${title}`;
-    selectedHotspotId = null;
+    selectedTarget = null;
     clearGhosts();
     updateSelectedVisuals();
+    syncSolvedQuizVisibility();
   });
 
   function clearGhosts() {
@@ -902,7 +1019,7 @@
   }
 
   // ==========================================
-  // パノラマクリック時の移動処理（ドラッグと区別）
+  // パノラマクリック時の移動処理（移動矢印・クイズピン共通）
   // ==========================================
   const panoEl = document.getElementById('panorama');
   let downX = 0;
@@ -914,7 +1031,7 @@
   });
 
   panoEl.addEventListener('mouseup', (e) => {
-    if (!isEditMode || !selectedHotspotId) return;
+    if (!isEditMode || !selectedTarget) return;
     if (e.target.closest('.sv-hotspot') || e.target.closest('.quiz-hotspot') || e.target.closest('.pnlm-controls-container')) return;
 
     const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
@@ -926,26 +1043,50 @@
     const newPitch = Math.round(coords[0] * 10) / 10;
     const newYaw = Math.round(coords[1] * 10) / 10;
     const currentScene = viewer.getScene();
-    const sceneObj = scenesData[currentScene];
-    const targetHs = sceneObj.hotSpots.find(h => h.id === selectedHotspotId);
 
-    if (!targetHs) return;
+    if (selectedTarget.kind === 'move') {
+      const sceneObj = scenesData[currentScene];
+      const targetHs = sceneObj && sceneObj.hotSpots.find(h => h.id === selectedTarget.id);
+      if (!targetHs) return;
 
-    const ghostId = 'ghost_' + targetHs.id + '_' + Date.now();
-    ghostIds.push(ghostId);
-    viewer.addHotSpot({
-      "id": ghostId,
-      "pitch": targetHs.pitch,
-      "yaw": targetHs.yaw,
-      "type": "info",
-      "createTooltipFunc": createGhostHotspot
-    }, currentScene);
+      const ghostId = 'ghost_move_' + targetHs.id + '_' + Date.now();
+      ghostIds.push(ghostId);
+      viewer.addHotSpot({
+        "id": ghostId,
+        "pitch": targetHs.pitch,
+        "yaw": targetHs.yaw,
+        "type": "info",
+        "createTooltipFunc": createGhostMoveHotspot
+      }, currentScene);
 
-    targetHs.pitch = newPitch;
-    targetHs.yaw = newYaw;
+      targetHs.pitch = newPitch;
+      targetHs.yaw = newYaw;
 
-    viewer.removeHotSpot(targetHs.id, currentScene);
-    viewer.addHotSpot(buildPannellumHotspot(targetHs), currentScene);
+      viewer.removeHotSpot(targetHs.id, currentScene);
+      viewer.addHotSpot(buildPannellumMoveHotspot(targetHs), currentScene);
+    } else if (selectedTarget.kind === 'quiz') {
+      const quizList = sceneQuizPins[currentScene] || [];
+      const targetQz = quizList.find(q => q.id === selectedTarget.id);
+      if (!targetQz) return;
+
+      const ghostId = 'ghost_quiz_' + targetQz.id + '_' + Date.now();
+      ghostIds.push(ghostId);
+      viewer.addHotSpot({
+        "id": ghostId,
+        "pitch": targetQz.pitch,
+        "yaw": targetQz.yaw,
+        "type": "info",
+        "createTooltipFunc": createGhostQuizHotspot,
+        "createTooltipArgs": { "tag": targetQz.tag }
+      }, currentScene);
+
+      targetQz.pitch = newPitch;
+      targetQz.yaw = newYaw;
+
+      viewer.removeHotSpot(targetQz.id, currentScene);
+      viewer.addHotSpot(buildPannellumQuizHotspot(targetQz), currentScene);
+    }
+
     updateSelectedVisuals();
   });
 
@@ -977,18 +1118,19 @@
       copyConfigBtn.classList.remove('visible');
       resetBtn.classList.remove('visible');
       editorGuide.classList.remove('visible');
-      selectedHotspotId = null;
+      selectedTarget = null;
       updateSelectedVisuals();
     }
   });
 
   saveBtn.addEventListener('click', () => {
     clearGhosts();
-    selectedHotspotId = null;
+    selectedTarget = null;
     updateSelectedVisuals();
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(scenesData));
+      localStorage.setItem(STORAGE_SCENES_KEY, JSON.stringify(scenesData));
+      localStorage.setItem(STORAGE_QUIZ_KEY, JSON.stringify(sceneQuizPins));
       const originalText = saveBtn.textContent;
       saveBtn.textContent = '保存しました！';
       setTimeout(() => {
@@ -1000,7 +1142,9 @@
   });
 
   copyConfigBtn.addEventListener('click', () => {
-    const codeText = `const defaultScenesData = ${JSON.stringify(scenesData, null, 2)};`;
+    const codeText =
+      `const defaultScenesData = ${JSON.stringify(scenesData, null, 2)};\n\n` +
+      `const defaultSceneQuizPins = ${JSON.stringify(sceneQuizPins, null, 2)};`;
     navigator.clipboard.writeText(codeText).then(() => {
       const originalText = copyConfigBtn.textContent;
       copyConfigBtn.textContent = 'コピー完了';
@@ -1011,8 +1155,9 @@
   });
 
   resetBtn.addEventListener('click', () => {
-    if (!confirm('保存した位置をすべて初期配置に戻しますか？')) return;
-    localStorage.removeItem(STORAGE_KEY);
+    if (!confirm('保存した位置とクイズの正解状態を初期状態に戻しますか？')) return;
+    localStorage.removeItem(STORAGE_SCENES_KEY);
+    localStorage.removeItem(STORAGE_QUIZ_KEY);
     location.reload();
   });
 </script>
