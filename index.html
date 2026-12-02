@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 36 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 40 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v19';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v19';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v21';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v21';
 
-  // デコ活データベースを参考にした全36問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全40問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -908,6 +908,50 @@
       ],
       "correct": "A",
       "explanation": "デコ活では「できるだけ公共交通・自転車・徒歩で移動する」「エコドライブを実践する」ことがCO2削減につながるアクションとして掲げられています。身近な通路や道を活用してエコな移動を広げましょう。"
+    },
+    "q1052_construction_path": {
+      "category": "デコ活クイズ｜足場のある建物と通路（1052）",
+      "question": "足場やカラーコーンが設置された建物まわりとレンガ・アスファルト通路を通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "工事や設備更新の案内を確認して安全に迂回しつつ、徒歩や自転車などCO2排出の少ない移動を心がける" },
+        { "key": "B", "text": "カラーコーンや立ち入り制限を無視して、作業エリアや足場の近くに近づく" },
+        { "key": "C", "text": "通路に空き缶やペットボトルなどのごみを放置して帰る" }
+      ],
+      "correct": "A",
+      "explanation": "建物の改修や設備更新は省エネ性能や長寿命化にもつながります。案内や安全ルールを守りながら、日常の徒歩・自転車利用やごみの持ち帰り・分別を徹底しましょう。"
+    },
+    "q1053_glass_hall_plaza": {
+      "category": "デコ活クイズ｜ガラス張り建物前の広場とベンチ（1053）",
+      "question": "ガラス面の大きな建物やベンチ、芝生・植栽が広がる空間で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "日中は自然光を活用しつつ、不要な照明の消灯や季節に応じた服装（クールビズ・ウォームビズ）で快適に過ごす" },
+        { "key": "B", "text": "外が十分に明るくても、室内の照明をすべてつけたままにする" },
+        { "key": "C", "text": "芝生やベンチのまわりに飲み終わった使い捨て容器をそのまま置く" }
+      ],
+      "correct": "A",
+      "explanation": "自然光の活用やこまめな消灯、季節に合った服装の工夫は、建物全体の省エネとCO2削減につながる代表的なデコ活アクションです。"
+    },
+    "q1054_round_building_path": {
+      "category": "デコ活クイズ｜円形棟・低木植栽と小径（1054）",
+      "question": "曲面の建物や低木の植栽、分かれ道がある屋外エリアで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "植栽の緑や自然環境を大切にしながら、無理のない範囲で徒歩移動を取り入れ、ごみの分別・持ち帰りを実践する" },
+        { "key": "B", "text": "植栽の茂みにごみを押し込んだり、草木を踏みつけたりする" },
+        { "key": "C", "text": "すぐ近くの建物へ行くときも、必ずエンジンを動かして移動する" }
+      ],
+      "correct": "A",
+      "explanation": "緑地の保全と、徒歩による移動・ごみの分別や持ち帰りの徹底は、環境負荷を抑えながら心地よい街やキャンパス環境を守るデコ活の取り組みにつながります。"
+    },
+    "q1055_concrete_corridor": {
+      "category": "デコ活クイズ｜コンクリート回廊と分岐通路（1055）",
+      "question": "コンクリートのアーチ天井や柱が続く回廊と、複数の通路が交わる場所で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "日差しや雨風をしのげる通路を上手に使いながら、移動時はマイボトルを活用し、館内では消灯や適正温度の維持を心がける" },
+        { "key": "B", "text": "回廊の柱や壁に落書きをしたり、ごみを置き去りにしたりする" },
+        { "key": "C", "text": "誰もいない部屋の照明や空調を、つけっぱなしのまま放置する" }
+      ],
+      "correct": "A",
+      "explanation": "通路の動線や環境を活かした快適でエコな移動と、マイボトルの活用・こまめな消灯や適正温度の維持を組み合わせることで、日常の脱炭素行動を無理なく続けられます。"
     }
   };
 
@@ -1257,6 +1301,13 @@
           "label": "1049 へ移動"
         },
         {
+          "id": "hs_1048_to_1052",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1052",
+          "label": "1052 へ移動"
+        },
+        {
           "id": "hs_1048_to_1047",
           "pitch": -5.2,
           "yaw": 3.6,
@@ -1310,18 +1361,91 @@
       "panorama": "GS__1051.JPG",
       "hotSpots": [
         {
-          "id": "hs_1051_to_1056",
+          "id": "hs_1051_to_1050",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1050",
+          "label": "1050 へ戻る"
+        }
+      ]
+    },
+    "scene1052": {
+      "title": "1052",
+      "panorama": "GS__1052.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1052_to_1053",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1053",
+          "label": "1053 へ移動"
+        },
+        {
+          "id": "hs_1052_to_1048",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1048",
+          "label": "1048 へ戻る"
+        }
+      ]
+    },
+    "scene1053": {
+      "title": "1053",
+      "panorama": "GS__1053.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1053_to_1054",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1054",
+          "label": "1054 へ移動"
+        },
+        {
+          "id": "hs_1053_to_1052",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1052",
+          "label": "1052 へ戻る"
+        }
+      ]
+    },
+    "scene1054": {
+      "title": "1054",
+      "panorama": "GS__1054.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1054_to_1055",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1055",
+          "label": "1055 へ移動"
+        },
+        {
+          "id": "hs_1054_to_1053",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1053",
+          "label": "1053 へ戻る"
+        }
+      ]
+    },
+    "scene1055": {
+      "title": "1055",
+      "panorama": "GS__1055.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1055_to_1056",
           "pitch": -14,
           "yaw": 0,
           "sceneId": "scene1056",
           "label": "1056 へ移動"
         },
         {
-          "id": "hs_1051_to_1050",
+          "id": "hs_1055_to_1054",
           "pitch": -16,
           "yaw": 180,
-          "sceneId": "scene1050",
-          "label": "1050 へ戻る"
+          "sceneId": "scene1054",
+          "label": "1054 へ戻る"
         }
       ]
     },
@@ -1335,6 +1459,13 @@
           "yaw": -154.1,
           "sceneId": "scene1057",
           "label": "1057 へ移動"
+        },
+        {
+          "id": "hs_1056_to_1055",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1055",
+          "label": "1055 へ戻る"
         }
       ]
     },
@@ -1809,6 +1940,42 @@
         "yaw": 25,
         "quizId": "q1051_tree_lined_paths",
         "tag": "クイズ：通路と落葉樹"
+      }
+    ],
+    "scene1052": [
+      {
+        "id": "qz_1052_construction_path",
+        "pitch": -5,
+        "yaw": 35,
+        "quizId": "q1052_construction_path",
+        "tag": "クイズ：足場と通路"
+      }
+    ],
+    "scene1053": [
+      {
+        "id": "qz_1053_glass_hall_plaza",
+        "pitch": -5,
+        "yaw": -45,
+        "quizId": "q1053_glass_hall_plaza",
+        "tag": "クイズ：ガラス棟と広場"
+      }
+    ],
+    "scene1054": [
+      {
+        "id": "qz_1054_round_building_path",
+        "pitch": -5,
+        "yaw": -40,
+        "quizId": "q1054_round_building_path",
+        "tag": "クイズ：円形棟と植栽"
+      }
+    ],
+    "scene1055": [
+      {
+        "id": "qz_1055_concrete_corridor",
+        "pitch": -4,
+        "yaw": 30,
+        "quizId": "q1055_concrete_corridor",
+        "tag": "クイズ：回廊と分岐"
       }
     ],
     "scene1056": [
