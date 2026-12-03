@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 48 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 53 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v26';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v26';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v27';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v27';
 
-  // デコ活データベースを参考にした全48問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全53問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -1040,6 +1040,61 @@
       ],
       "correct": "C",
       "explanation": "出入口での熱や外気の出入りを抑えることは冷暖房効率の維持につながり、徒歩・自転車・公共交通の活用やごみの分別・持ち帰りとあわせて日常のデコ活アクションになります。"
+    },
+    "q1074_arch_corridor_plaza": {
+      "category": "デコ活クイズ｜アーチ天井の回廊とレンガ広場（1074）",
+      "question": "アーチ状の天井が続く回廊と、点字ブロック・レンガ敷きの広場が広がる場所で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "屋根のある回廊や歩きやすい通路を活かして徒歩・自転車移動を取り入れつつ、日差しや雨風に合わせて季節の服装工夫を行う" },
+        { "key": "B", "text": "すぐ近くの建物や広場へ行くときも、毎回自家用車を使って短距離移動をする" },
+        { "key": "C", "text": "点字ブロックや回廊の足元に、使い捨て容器やごみを放置する" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では、徒歩・自転車・公共交通などのスマートムーブや、クールビズ・ウォームビズなど季節に応じた服装の工夫が推奨されています。回廊の動線や環境を活かしながら無理なく続けましょう。"
+    },
+    "q1075_lobby_window_light": {
+      "category": "デコ活クイズ｜大きな窓と自然光が入るロビー（1075）",
+      "question": "大きなガラス窓から自然光と日差しが差し込むロビーやホールで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "昼間の明るい時間帯も、窓際の照明や使っていないエリアの照明をすべてつけっぱなしにする" },
+        { "key": "B", "text": "窓からの自然光や熱の出入りを意識しつつ、不要な照明のこまめな消灯や適正な空調温度の維持を心がける" },
+        { "key": "C", "text": "ロビーのソファや床に飲み終わった使い捨て容器を置き去りにする" }
+      ],
+      "correct": "B",
+      "explanation": "自然光や窓の熱環境を意識しながら、こまめな消灯や適正な冷暖房温度を保つことは、建物全体の電力消費とCO2排出を抑える基本のデコ活アクションです。"
+    },
+    "q1076_curved_stairs_rail": {
+      "category": "デコ活クイズ｜曲線階段と手すり・吹き抜け（1076）",
+      "question": "曲線を描く階段や手すり、吹き抜け空間がある建物で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "1〜2階程度の移動や荷物が多くないときは、体調に合わせて階段を利用し、エレベーターの無駄な利用を減らす" },
+        { "key": "B", "text": "吹き抜けのある広い空間だからといって、冷暖房の設定温度を極端に高くしたり低くしたりする" },
+        { "key": "C", "text": "階段の手すりや段差のまわりに、ごみや空き容器を捨てていく" }
+      ],
+      "correct": "A",
+      "explanation": "無理のない範囲での階段利用は、建物内の電力消費を抑えるとともに、日常の運動・健康づくりにもつながるデコ活の取り組みです。"
+    },
+    "q1077_hall_brochure_exit": {
+      "category": "デコ活クイズ｜パンフレット架と出入口のあるホール（1077）",
+      "question": "案内・パンフレット架やガラス出入口、明るい窓辺があるホールで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "必要な案内や情報は必要な分だけ手に取って活用し、不要な印刷物や使い捨て容器のごみを増やさない" },
+        { "key": "B", "text": "パンフレットやチラシをたくさん取って読まずにそのまま捨てる" },
+        { "key": "C", "text": "ガラス出入口のドアを開けっぱなしにして、ホール内の室温を逃がす" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では、紙資源のムダを減らすことや、ごみをできるだけ減らして分別・再利用することが大切です。出入口の開閉や照明・空調の工夫もあわせて意識しましょう。"
+    },
+    "q1078_vending_machine_corridor": {
+      "category": "デコ活クイズ｜自動販売機とガラス出入口の回廊（1078）",
+      "question": "自動販売機やガラス出入口・階段がある通路で、飲み物やエネルギーに関して脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "毎回使い捨て容器で飲み物を買い続け、飲み終わった容器も分別せずそのまま捨てる" },
+        { "key": "B", "text": "マイボトルを活用して使い捨て容器を減らし、容器を捨てる場合もラベルやキャップを分けて資源としてきちんと分別する" },
+        { "key": "C", "text": "通路の照明や設備が省エネ仕様だからといって、ごみの持ち帰りや分別を気にしない" }
+      ],
+      "correct": "B",
+      "explanation": "マイボトルの活用や、プラスチック・缶・びん・ペットボトルなどの確実な分別・リサイクルは、ごみの減量とCO2排出削減につながる代表的なデコ活アクションです。"
     }
   };
 
@@ -1863,11 +1918,111 @@
       "panorama": "GS__1073.JPG",
       "hotSpots": [
         {
+          "id": "hs_1073_to_1074",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1074",
+          "label": "1074 へ移動"
+        },
+        {
           "id": "hs_1073_to_1072",
           "pitch": -8,
           "yaw": 180,
           "sceneId": "scene1072",
           "label": "1072 へ戻る"
+        }
+      ]
+    },
+    "scene1074": {
+      "title": "1074",
+      "panorama": "GS__1074.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1074_to_1075",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1075",
+          "label": "1075 へ移動"
+        },
+        {
+          "id": "hs_1074_to_1073",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1073",
+          "label": "1073 へ戻る"
+        }
+      ]
+    },
+    "scene1075": {
+      "title": "1075",
+      "panorama": "GS__1075.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1075_to_1076",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1076",
+          "label": "1076 へ移動"
+        },
+        {
+          "id": "hs_1075_to_1074",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1074",
+          "label": "1074 へ戻る"
+        }
+      ]
+    },
+    "scene1076": {
+      "title": "1076",
+      "panorama": "GS__1076.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1076_to_1077",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1077",
+          "label": "1077 へ移動"
+        },
+        {
+          "id": "hs_1076_to_1075",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1075",
+          "label": "1075 へ戻る"
+        }
+      ]
+    },
+    "scene1077": {
+      "title": "1077",
+      "panorama": "GS__1077.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1077_to_1078",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1078",
+          "label": "1078 へ移動"
+        },
+        {
+          "id": "hs_1077_to_1076",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1076",
+          "label": "1076 へ戻る"
+        }
+      ]
+    },
+    "scene1078": {
+      "title": "1078",
+      "panorama": "GS__1078.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1078_to_1077",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1077",
+          "label": "1077 へ戻る"
         }
       ]
     },
@@ -2376,6 +2531,51 @@
         "yaw": 0,
         "quizId": "q1073_glass_entrance",
         "tag": "クイズ：出入口と自然光"
+      }
+    ],
+    "scene1074": [
+      {
+        "id": "qz_1074_arch_corridor_plaza",
+        "pitch": -2,
+        "yaw": -35,
+        "quizId": "q1074_arch_corridor_plaza",
+        "tag": "クイズ：アーチ回廊と広場"
+      }
+    ],
+    "scene1075": [
+      {
+        "id": "qz_1075_lobby_window_light",
+        "pitch": 2,
+        "yaw": 45,
+        "quizId": "q1075_lobby_window_light",
+        "tag": "クイズ：大窓と自然光"
+      }
+    ],
+    "scene1076": [
+      {
+        "id": "qz_1076_curved_stairs_rail",
+        "pitch": -3,
+        "yaw": -40,
+        "quizId": "q1076_curved_stairs_rail",
+        "tag": "クイズ：曲線階段と手すり"
+      }
+    ],
+    "scene1077": [
+      {
+        "id": "qz_1077_hall_brochure_exit",
+        "pitch": -2,
+        "yaw": -50,
+        "quizId": "q1077_hall_brochure_exit",
+        "tag": "クイズ：案内架と出入口"
+      }
+    ],
+    "scene1078": [
+      {
+        "id": "qz_1078_vending_machine_corridor",
+        "pitch": -3,
+        "yaw": -55,
+        "quizId": "q1078_vending_machine_corridor",
+        "tag": "クイズ：自販機と分別"
       }
     ],
     "scene66": [
