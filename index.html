@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 45 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 48 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v25';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v25';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v26';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v26';
 
-  // デコ活データベースを参考にした全45問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全48問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -1007,6 +1007,39 @@
       ],
       "correct": "A",
       "explanation": "ごみの持ち帰り・分別やマイボトルの活用は、プラスチックごみの削減とCO2排出削減、そして水辺や緑地の環境保全につながる大切なデコ活アクションです。"
+    },
+    "q1071_poster_window": {
+      "category": "デコ活クイズ｜掲示パネルと湾曲した窓辺の回廊（1071）",
+      "question": "壁面の掲示パネルと大きな窓・ベンチがある木質フロアの回廊で、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "掲示などで省エネ・脱炭素の取り組みを共有し、窓からの自然光や日射を意識しながら不要な照明や空調の無駄を抑える" },
+        { "key": "B", "text": "大きな窓から強い日差しが入っても窓辺の対策をせず、冷房の設定温度を極端に下げる" },
+        { "key": "C", "text": "回廊のベンチや窓辺に、飲み終わった使い捨て容器やごみを置き去りにする" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では、省エネ・脱炭素の情報を共有して実践を広げることと、窓からの熱や光のコントロール・適正な空調利用が重視されています。明るい回廊でも無駄なエネルギーを減らす工夫を続けましょう。"
+    },
+    "q1072_panoramic_glass": {
+      "category": "デコ活クイズ｜大開口ガラスと屋外を望むホール（1072）",
+      "question": "外の景色が大きく広がるガラス窓とチェアが並ぶホールで、快適さと脱炭素を両立する行動としてもっともよいのはどれ？",
+      "choices": [
+        { "key": "A", "text": "大開口の窓から外気が伝わっても服装を変えず、暖房や冷房の設定温度を大きく上げて調整する" },
+        { "key": "B", "text": "クールビズ・ウォームビズなど季節に合った服装で体温を調整し、窓からの日射・熱の出入りも意識して空調負荷を減らす" },
+        { "key": "C", "text": "外が十分に明るくても、ホール内の照明をすべて全灯にしたままにする" }
+      ],
+      "correct": "B",
+      "explanation": "窓は室内外で熱がもっとも出入りしやすい箇所のひとつであり、クールビズ・ウォームビズなどの服装工夫と組み合わせることで冷暖房のエネルギー消費を抑えることができます。"
+    },
+    "q1073_glass_entrance": {
+      "category": "デコ活クイズ｜ガラス出入口とマットのある回廊（1073）",
+      "question": "ガラス扉の出入口とマットがある木床の回廊を通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "出入口のドアを開けたまま放置したり、すぐ近くの移動にも毎回エンジン付きの乗り物を使ったりする" },
+        { "key": "B", "text": "出入口で出たごみをマットの隅や壁際に隠して捨てる" },
+        { "key": "C", "text": "出入口の開閉による外気や熱の出入りを抑えつつ、移動は徒歩・自転車・公共交通などを活用し、ごみは分別・持ち帰る" }
+      ],
+      "correct": "C",
+      "explanation": "出入口での熱や外気の出入りを抑えることは冷暖房効率の維持につながり、徒歩・自転車・公共交通の活用やごみの分別・持ち帰りとあわせて日常のデコ活アクションになります。"
     }
   };
 
@@ -1341,6 +1374,13 @@
           "yaw": -171.1,
           "sceneId": "scene1048",
           "label": "1048 へ移動"
+        },
+        {
+          "id": "hs_1047_to_1071",
+          "pitch": -7.5,
+          "yaw": 0,
+          "sceneId": "scene1071",
+          "label": "1071 へ移動"
         },
         {
           "id": "hs_1047_to_1046",
@@ -1775,6 +1815,59 @@
           "yaw": -91.8,
           "sceneId": "scene1069",
           "label": "1069 へ戻る"
+        }
+      ]
+    },
+    "scene1071": {
+      "title": "1071",
+      "panorama": "GS__1071.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1071_to_1072",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1072",
+          "label": "1072 へ移動"
+        },
+        {
+          "id": "hs_1071_to_1047",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1047",
+          "label": "1047 へ戻る"
+        }
+      ]
+    },
+    "scene1072": {
+      "title": "1072",
+      "panorama": "GS__1072.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1072_to_1073",
+          "pitch": -8,
+          "yaw": 0,
+          "sceneId": "scene1073",
+          "label": "1073 へ移動"
+        },
+        {
+          "id": "hs_1072_to_1071",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1071",
+          "label": "1071 へ戻る"
+        }
+      ]
+    },
+    "scene1073": {
+      "title": "1073",
+      "panorama": "GS__1073.jpg",
+      "hotSpots": [
+        {
+          "id": "hs_1073_to_1072",
+          "pitch": -8,
+          "yaw": 180,
+          "sceneId": "scene1072",
+          "label": "1072 へ戻る"
         }
       ]
     },
@@ -2256,6 +2349,33 @@
         "yaw": 155.2,
         "quizId": "q1070_pond_and_trees",
         "tag": "クイズ：水辺と緑地"
+      }
+    ],
+    "scene1071": [
+      {
+        "id": "qz_1071_poster_window",
+        "pitch": 2,
+        "yaw": -35,
+        "quizId": "q1071_poster_window",
+        "tag": "クイズ：掲示と大きな窓"
+      }
+    ],
+    "scene1072": [
+      {
+        "id": "qz_1072_panoramic_glass",
+        "pitch": -2,
+        "yaw": 55,
+        "quizId": "q1072_panoramic_glass",
+        "tag": "クイズ：大開口ガラスと空調"
+      }
+    ],
+    "scene1073": [
+      {
+        "id": "qz_1073_glass_entrance",
+        "pitch": -4,
+        "yaw": 0,
+        "quizId": "q1073_glass_entrance",
+        "tag": "クイズ：出入口と自然光"
       }
     ],
     "scene66": [
