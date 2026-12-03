@@ -469,7 +469,7 @@
 
 <div class="top-left-hud">
   <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 40 問</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 45 問</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -508,10 +508,10 @@
 </div>
 
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v23';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v23';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v24';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v24';
 
-  // デコ活データベースを参考にした全40問（正解はA/B/Cにランダム配置）
+  // デコ活データベースを参考にした全45問（正解はA/B/Cにランダム配置）
   const quizzesData = {
     "water": {
       "category": "デコ活クイズ｜水道・給水周り",
@@ -952,6 +952,61 @@
       ],
       "correct": "A",
       "explanation": "通路の動線や環境を活かした快適でエコな移動と、マイボトルの活用・こまめな消灯や適正温度の維持を組み合わせることで、日常の脱炭素行動を無理なく続けられます。"
+    },
+    "q1066_glass_skybridge": {
+      "category": "デコ活クイズ｜ガラス渡り廊下と芝生通路（1066）",
+      "question": "建物をつなぐガラス張りの渡り廊下や芝生沿いの通路を通るとき、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "ガラス越しに自然光が入る通路や渡り廊下を活かし、昼間は照明を控えめにし、建物間も徒歩で移動する" },
+        { "key": "B", "text": "渡り廊下があるのに、すぐ隣の建物へ行くにも毎回自家用車を動かして乗り付ける" },
+        { "key": "C", "text": "外が晴れて明るい時間帯でも、渡り廊下や隣接ホールの照明をすべて全灯のままにする" }
+      ],
+      "correct": "A",
+      "explanation": "自然光の活用やこまめな照明の消灯、建物間の徒歩移動は、日常的に取り入れやすいデコ活の省エネ・スマートムーブ行動です。"
+    },
+    "q1068_curved_glass_hall": {
+      "category": "デコ活クイズ｜曲線ガラス棟と並木道（1068）",
+      "question": "大きなガラス窓のある曲線棟と、並木や芝生が続く通路のそばで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "ガラス面から日差しが差し込む時間帯は遮熱・採光を意識しつつ、季節に合った服装（クールビズ・ウォームビズ）で室温負荷を抑える" },
+        { "key": "B", "text": "冷暖房をつけている部屋の窓を開けっぱなしにしたり、設定温度を極端にしたりする" },
+        { "key": "C", "text": "芝生や並木道の足元に、飲み終わった使い捨て容器やごみを置いていく" }
+      ],
+      "correct": "A",
+      "explanation": "窓からの熱や光のコントロールと、クールビズ・ウォームビズなどの服装工夫は、冷暖房や照明のエネルギー消費を抑える有効なデコ活アクションです。"
+    },
+    "q1069_winter_trees_fork": {
+      "category": "デコ活クイズ｜落葉樹と分岐する園路（1069）",
+      "question": "落葉樹と複数の園路が分かれるキャンパス・公園エリアで、脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "季節ごとの自然や緑地を大切にしながら、徒歩や自転車などCO2排出の少ない移動手段を選び、ごみは持ち帰るか分別する" },
+        { "key": "B", "text": "園路に落ちているごみや空き缶を見かけても放置し、植栽や樹木の根元を踏み荒らす" },
+        { "key": "C", "text": "近い目的地へ行くときも、必ずエンジンを動かして短距離の車移動を繰り返す" }
+      ],
+      "correct": "A",
+      "explanation": "デコ活では「できるだけ公共交通・自転車・徒歩で移動する」「ごみはできるだけ減らし、資源としてきちんと分別・再利用する」ことが推奨されています。"
+    },
+    "q1070_parking_way": {
+      "category": "デコ活クイズ｜奥の駐車場と並木・通路（1070）",
+      "question": "奥に駐車場が見える並木道や通路で、車の利用に関して脱炭素にもっともよい行動はどれ？",
+      "choices": [
+        { "key": "A", "text": "車に乗車中、停車や待ち時間があってもエンジンをかけたままにしておく" },
+        { "key": "B", "text": "できる限り公共交通・自転車・徒歩を利用し、車を使う場合もアイドリングストップやエコドライブを実践する" },
+        { "key": "C", "text": "急発進・急加速をしたり、不要な荷物を積んだまま走ったりして燃費を気にしない" }
+      ],
+      "correct": "B",
+      "explanation": "デコ活では、公共交通・自転車・徒歩での移動に加え、エコドライブやアイドリングストップの実践がCO2削減につながる行動として挙げられています。"
+    },
+    "q1070_pond_and_trees": {
+      "category": "デコ活クイズ｜水辺と木々のある緑地（1070）",
+      "question": "木々と水辺が寄り添う自然豊かなエリアで、環境や暮らしを守りながら脱炭素につなげる行動としてもっともよいのはどれ？",
+      "choices": [
+        { "key": "A", "text": "水辺や緑地の自然環境を汚さないようごみの持ち帰り・分別を徹底し、マイボトルを活用してプラスチックごみを減らす" },
+        { "key": "B", "text": "水辺や草むらにペットボトルやプラスチック包装を捨てたり、生き物や植物を傷つけたりする" },
+        { "key": "C", "text": "水辺の近くで洗剤や油分を含むものを流したり、水を無駄に使ったりする" }
+      ],
+      "correct": "A",
+      "explanation": "ごみの持ち帰り・分別やマイボトルの活用は、プラスチックごみの削減とCO2排出削減、そして水辺や緑地の環境保全につながる大切なデコ活アクションです。"
     }
   };
 
@@ -966,6 +1021,13 @@
           "yaw": 6,
           "sceneId": "scene1031",
           "label": "1031 へ移動"
+        },
+        {
+          "id": "hs_1030_to_1070",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1070",
+          "label": "1070 へ移動"
         }
       ]
     },
@@ -1441,6 +1503,13 @@
           "label": "1056 へ移動"
         },
         {
+          "id": "hs_1055_to_1066",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1066",
+          "label": "1066 へ移動"
+        },
+        {
           "id": "hs_1055_to_1054",
           "pitch": -1,
           "yaw": -1,
@@ -1626,6 +1695,86 @@
           "yaw": -130.8,
           "sceneId": "scene1063",
           "label": "1063 へ戻る"
+        }
+      ]
+    },
+    "scene1066": {
+      "title": "1066",
+      "panorama": "GS__1066.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1066_to_1068",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1068",
+          "label": "1068 へ移動"
+        },
+        {
+          "id": "hs_1066_to_1055",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1055",
+          "label": "1055 へ戻る"
+        }
+      ]
+    },
+    "scene1068": {
+      "title": "1068",
+      "panorama": "GS__1068.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1068_to_1069",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1069",
+          "label": "1069 へ移動"
+        },
+        {
+          "id": "hs_1068_to_1066",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1066",
+          "label": "1066 へ戻る"
+        }
+      ]
+    },
+    "scene1069": {
+      "title": "1069",
+      "panorama": "GS__1069.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1069_to_1070",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1070",
+          "label": "1070 へ移動"
+        },
+        {
+          "id": "hs_1069_to_1068",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1068",
+          "label": "1068 へ戻る"
+        }
+      ]
+    },
+    "scene1070": {
+      "title": "1070",
+      "panorama": "GS__1070.JPG",
+      "hotSpots": [
+        {
+          "id": "hs_1070_to_1030",
+          "pitch": -14,
+          "yaw": 0,
+          "sceneId": "scene1030",
+          "label": "1030 へ移動"
+        },
+        {
+          "id": "hs_1070_to_1069",
+          "pitch": -16,
+          "yaw": 180,
+          "sceneId": "scene1069",
+          "label": "1069 へ戻る"
         }
       ]
     },
@@ -2064,6 +2213,49 @@
         "yaw": -170.3,
         "quizId": "info_sharing",
         "tag": "クイズ：意識共有"
+      }
+    ],
+    "scene1066": [
+      {
+        "id": "qz_1066_glass_skybridge",
+        "pitch": 8,
+        "yaw": -10,
+        "quizId": "q1066_glass_skybridge",
+        "tag": "クイズ：渡り廊下と通路"
+      }
+    ],
+    "scene1068": [
+      {
+        "id": "qz_1068_curved_glass_hall",
+        "pitch": 6,
+        "yaw": -45,
+        "quizId": "q1068_curved_glass_hall",
+        "tag": "クイズ：ガラス棟と並木"
+      }
+    ],
+    "scene1069": [
+      {
+        "id": "qz_1069_winter_trees_fork",
+        "pitch": -4,
+        "yaw": 20,
+        "quizId": "q1069_winter_trees_fork",
+        "tag": "クイズ：落葉樹と園路"
+      }
+    ],
+    "scene1070": [
+      {
+        "id": "qz_1070_parking_way",
+        "pitch": -4,
+        "yaw": 35,
+        "quizId": "q1070_parking_way",
+        "tag": "クイズ：駐車場と移動"
+      },
+      {
+        "id": "qz_1070_pond_and_trees",
+        "pitch": -8,
+        "yaw": 75,
+        "quizId": "q1070_pond_and_trees",
+        "tag": "クイズ：水辺と緑地"
       }
     ],
     "scene66": [
