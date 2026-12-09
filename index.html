@@ -31,7 +31,6 @@
       height: 100vh;
     }
 
-    /* WebXR描画キャンバス（VRセッション中のみ前面表示） */
     #webxrCanvas {
       display: none;
       position: fixed;
@@ -1733,7 +1732,7 @@
   });
 
   // ==========================================
-  // PC表示 / Quest（首振り）表示 切り替え
+  // PC表示 / Quest（首振り）表示 / WebXR VR表示 切り替え
   // ==========================================
   const pcModeBtn = document.getElementById('pcModeBtn');
   const vrModeBtn = document.getElementById('vrModeBtn');
@@ -1838,65 +1837,353 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+  scene.add(camera);
 
-  // 360°天球
+  // 360°天球（内側から見たときの左右反転を防ぐため scale.x = -1 に設定）
   const skyGeo = new THREE.SphereGeometry(40, 64, 40);
   const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  skyMesh.rotation.y = -Math.PI / 2;
+  skyMesh.scale.x = -1;
+  skyMesh.rotation.y = Math.PI / 2;
   scene.add(skyMesh);
 
+  // ホットスポット（移動矢印・クイズピン）グループ
   const hotspotGroup = new THREE.Group();
   scene.add(hotspotGroup);
+
+  // VR内HUD（現在シーン・正解数）
+  const hudCanvas = document.createElement('canvas');
+  hudCanvas.width = 640;
+  hudCanvas.height = 140;
+  const hudCtx = hudCanvas.getContext('2d');
+  const hudTex = new THREE.CanvasTexture(hudCanvas);
+  hudTex.colorSpace = THREE.SRGBColorSpace;
+  const hudMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.8, 0.62),
+    new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false })
+  );
+  hudMesh.position.set(0, 1.35, -3.2);
+  camera.add(hudMesh);
+
+  // VR内クイズパネルグループ（問題・選択肢・解説・閉じるボタン）
+  const quizPanelGroup = new THREE.Group();
+  quizPanelGroup.visible = false;
+  scene.add(quizPanelGroup);
+
+  const interactables = [];
+  let activeVrQuizId = null;
+  let activeVrQuizResult = null;
+
+  function drawHudCanvas() {
+    const sc = scenesData[currentXrSceneId];
+    const title = (sc && sc.title) || currentXrSceneId;
+    const totalKinds = Object.keys(quizzesData).length;
+
+    hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+    hudCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    hudCtx.beginPath();
+    hudCtx.roundRect(8, 8, hudCanvas.width - 16, hudCanvas.height - 16, 18);
+    hudCtx.fill();
+    hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    hudCtx.lineWidth = 3;
+    hudCtx.stroke();
+
+    hudCtx.fillStyle = '#f8fafc';
+    hudCtx.font = 'bold 30px sans-serif';
+    hudCtx.fillText(`シーン: ${title}`, 30, 56);
+
+    hudCtx.fillStyle = '#6ee7b7';
+    hudCtx.font = 'bold 26px sans-serif';
+    hudCtx.fillText(`脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`, 30, 104);
+
+    hudTex.needsUpdate = true;
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 6) {
+    const chars = Array.from(text);
+    let line = '';
+    let currentY = y;
+    let lineCount = 0;
+
+    for (let i = 0; i < chars.length; i++) {
+      const testLine = line + chars[i];
+      if (ctx.measureText(testLine).width > maxWidth && line !== '') {
+        ctx.fillText(line, x, currentY);
+        line = chars[i];
+        currentY += lineHeight;
+        lineCount++;
+        if (lineCount >= maxLines) return currentY;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line && lineCount < maxLines) {
+      ctx.fillText(line, x, currentY);
+      currentY += lineHeight;
+    }
+    return currentY;
+  }
+
+  function createTextTexture(width, height, drawFn) {
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, width, height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function renderVrQuizPanel() {
+    while (quizPanelGroup.children.length > 0) {
+      quizPanelGroup.remove(quizPanelGroup.children[0]);
+    }
+    for (let i = interactables.length - 1; i >= 0; i--) {
+      if (interactables[i].userData && interactables[i].userData.fromQuizPanel) {
+        interactables.splice(i, 1);
+      }
+    }
+
+    if (!activeVrQuizId || !quizzesData[activeVrQuizId]) {
+      quizPanelGroup.visible = false;
+      return;
+    }
+
+    const quiz = quizzesData[activeVrQuizId];
+    quizPanelGroup.visible = true;
+
+    const forward = new THREE.Vector3(0, -0.05, -2.6);
+    camera.localToWorld(forward);
+    quizPanelGroup.position.copy(forward);
+    quizPanelGroup.lookAt(camera.position);
+
+    const bgTex = createTextTexture(1024, 720, (ctx, w, h) => {
+      ctx.fillStyle = 'rgba(17, 24, 39, 0.96)';
+      ctx.beginPath();
+      ctx.roundRect(12, 12, w - 24, h - 24, 28);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(quiz.category, 44, 62);
+
+      ctx.fillStyle = '#f9fafb';
+      ctx.font = 'bold 30px sans-serif';
+      wrapText(ctx, quiz.question, 44, 112, w - 88, 40, 3);
+
+      if (activeVrQuizResult) {
+        const expY = 540;
+        ctx.fillStyle = 'rgba(31, 41, 55, 0.95)';
+        ctx.beginPath();
+        ctx.roundRect(36, expY - 28, w - 72, 155, 16);
+        ctx.fill();
+
+        ctx.fillStyle = activeVrQuizResult.isCorrect ? '#34d399' : '#f87171';
+        ctx.font = 'bold 25px sans-serif';
+        ctx.fillText(
+          activeVrQuizResult.isCorrect ? `正解！（${quiz.correct}）` : `不正解（正解は ${quiz.correct}）`,
+          56,
+          expY + 6
+        );
+
+        ctx.fillStyle = '#e5e7eb';
+        ctx.font = '21px sans-serif';
+        wrapText(ctx, quiz.explanation, 56, expY + 40, w - 112, 28, 3);
+      }
+    });
+
+    const bgMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 1.82),
+      new THREE.MeshBasicMaterial({ map: bgTex, transparent: true })
+    );
+    bgMesh.position.z = -0.01;
+    quizPanelGroup.add(bgMesh);
+
+    const closeTex = createTextTexture(180, 72, (ctx, w, h) => {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(4, 4, w - 8, h - 8, 14);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('閉じる ×', w / 2, h / 2 + 2);
+    });
+    const closeMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.45, 0.18),
+      new THREE.MeshBasicMaterial({ map: closeTex, transparent: true })
+    );
+    closeMesh.position.set(1.02, 0.74, 0.01);
+    closeMesh.userData = { type: 'vrQuizClose', fromQuizPanel: true };
+    quizPanelGroup.add(closeMesh);
+    interactables.push(closeMesh);
+
+    const answered = Boolean(activeVrQuizResult);
+    quiz.choices.forEach((choice, idx) => {
+      const isThisCorrect = choice.key === quiz.correct;
+      let fillStyle = 'rgba(255, 255, 255, 0.12)';
+      let strokeStyle = 'rgba(255, 255, 255, 0.28)';
+
+      if (answered) {
+        if (isThisCorrect) {
+          fillStyle = 'rgba(16, 185, 129, 0.35)';
+          strokeStyle = '#10b981';
+        } else if (activeVrQuizResult.selectedKey === choice.key) {
+          fillStyle = 'rgba(239, 68, 68, 0.35)';
+          strokeStyle = '#ef4444';
+        }
+      }
+
+      const btnTex = createTextTexture(920, 96, (ctx, w, h) => {
+        ctx.fillStyle = fillStyle;
+        ctx.beginPath();
+        ctx.roundRect(4, 4, w - 8, h - 8, 14);
+        ctx.fill();
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f9fafb';
+        ctx.font = '23px sans-serif';
+        wrapText(ctx, `${choice.key}：${choice.text}`, 24, 36, w - 48, 28, 2);
+      });
+
+      const btnMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.35, 0.245),
+        new THREE.MeshBasicMaterial({ map: btnTex, transparent: true })
+      );
+      btnMesh.position.set(0, 0.32 - idx * 0.28, 0.01);
+      btnMesh.userData = {
+        type: 'vrQuizAnswer',
+        quizId: activeVrQuizId,
+        choiceKey: choice.key,
+        disabled: answered,
+        fromQuizPanel: true
+      };
+      quizPanelGroup.add(btnMesh);
+      interactables.push(btnMesh);
+    });
+  }
+
+  function openVrQuiz(quizId) {
+    if (!quizzesData[quizId]) return;
+    activeVrQuizId = quizId;
+    activeVrQuizResult = null;
+    renderVrQuizPanel();
+  }
+
+  function closeVrQuiz() {
+    activeVrQuizId = null;
+    activeVrQuizResult = null;
+    renderVrQuizPanel();
+  }
+
+  function pitchYawToVector3(pitchDeg, yawDeg, radius = 12) {
+    const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
+    const yawRad = THREE.MathUtils.degToRad(yawDeg);
+    const cosPitch = Math.cos(pitchRad);
+
+    const x = radius * cosPitch * Math.sin(yawRad);
+    const y = radius * Math.sin(pitchRad);
+    const z = -radius * cosPitch * Math.cos(yawRad);
+    return new THREE.Vector3(x, y, z);
+  }
+
+  function createHotspotLabelSprite(text, bgColor = 'rgba(15, 23, 42, 0.88)') {
+    const tex = createTextTexture(360, 76, (ctx, w, h) => {
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, w - 16, h - 16, 18);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, w / 2, h / 2 + 2);
+    });
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sprite.scale.set(2.2, 0.46, 1);
+    return sprite;
+  }
 
   const textureLoader = new THREE.TextureLoader();
   let currentXrSceneId = 'scene1030';
   let currentSession = null;
 
-  function pitchYawToVector3(pitchDeg, yawDeg, radius = 12) {
-    const phi = THREE.MathUtils.degToRad(90 - pitchDeg);
-    const theta = THREE.MathUtils.degToRad(-yawDeg);
-    return new THREE.Vector3().setFromSphericalCoords(radius, phi, theta);
-  }
-
   function clearHotspotGroup() {
     while (hotspotGroup.children.length > 0) {
       hotspotGroup.remove(hotspotGroup.children[0]);
+    }
+    for (let i = interactables.length - 1; i >= 0; i--) {
+      if (!interactables[i].userData || !interactables[i].userData.fromQuizPanel) {
+        interactables.splice(i, 1);
+      }
     }
   }
 
   function rebuildHotspots() {
     clearHotspotGroup();
+    drawHudCanvas();
+
     const sc = scenesData[currentXrSceneId];
     if (!sc) return;
 
-    // 移動ホットスポット（水色）
     const moveGeo = new THREE.ConeGeometry(0.55, 1.2, 20);
     const moveMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     (sc.hotSpots || []).forEach((hs) => {
-      const mesh = new THREE.Mesh(moveGeo, moveMat);
+      const group = new THREE.Group();
       const pos = pitchYawToVector3(hs.pitch, hs.yaw, 12);
-      mesh.position.copy(pos);
-      mesh.lookAt(0, 0, 0);
-      mesh.rotateX(Math.PI / 2);
-      mesh.userData = { type: 'move', targetSceneId: hs.sceneId };
-      hotspotGroup.add(mesh);
+      group.position.copy(pos);
+      group.lookAt(0, 0, 0);
+
+      const cone = new THREE.Mesh(moveGeo, moveMat);
+      cone.rotateX(Math.PI / 2);
+      cone.userData = { type: 'move', targetSceneId: hs.sceneId };
+      group.add(cone);
+      interactables.push(cone);
+
+      const label = createHotspotLabelSprite(hs.label || '移動');
+      label.position.set(0, -0.95, 0);
+      group.add(label);
+
+      hotspotGroup.add(group);
     });
 
-    // クイズピン（緑）
-    const quizGeo = new THREE.OctahedronGeometry(0.55, 0);
+    const quizGeo = new THREE.SphereGeometry(0.55, 24, 24);
     const quizMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
     (sceneQuizPins[currentXrSceneId] || []).forEach((qz) => {
       if (solvedQuizIds.has(qz.quizId)) return;
-      const mesh = new THREE.Mesh(quizGeo, quizMat);
-      mesh.position.copy(pitchYawToVector3(qz.pitch, qz.yaw, 11.5));
-      mesh.userData = { type: 'quiz', quizId: qz.quizId };
-      hotspotGroup.add(mesh);
+
+      const group = new THREE.Group();
+      const pos = pitchYawToVector3(qz.pitch, qz.yaw, 11.5);
+      group.position.copy(pos);
+      group.lookAt(0, 0, 0);
+
+      const sphere = new THREE.Mesh(quizGeo, quizMat);
+      sphere.userData = { type: 'quiz', quizId: qz.quizId };
+      group.add(sphere);
+      interactables.push(sphere);
+
+      const label = createHotspotLabelSprite(qz.tag || 'クイズ？', 'rgba(6, 78, 59, 0.92)');
+      label.position.set(0, -0.92, 0);
+      group.add(label);
+
+      hotspotGroup.add(group);
     });
   }
 
   function loadPanoramaTexture(sceneId) {
     currentXrSceneId = sceneId;
+    closeVrQuiz();
     const sc = scenesData[sceneId];
     rebuildHotspots();
     if (!sc || !sc.panorama) return;
@@ -1915,17 +2202,57 @@
     );
   }
 
-  // VRコントローラー選択
+  function handleInteractableHit(hitObject) {
+    if (!hitObject || !hitObject.userData) return;
+    const data = hitObject.userData;
+
+    if (data.type === 'move' && data.targetSceneId) {
+      viewer.loadScene(data.targetSceneId, 'same', 'same');
+    } else if (data.type === 'quiz' && data.quizId) {
+      openVrQuiz(data.quizId);
+    } else if (data.type === 'vrQuizClose') {
+      closeVrQuiz();
+    } else if (data.type === 'vrQuizAnswer' && !data.disabled) {
+      const quiz = quizzesData[data.quizId];
+      if (!quiz) return;
+      const isCorrect = data.choiceKey === quiz.correct;
+      activeVrQuizResult = {
+        selectedKey: data.choiceKey,
+        isCorrect
+      };
+      if (isCorrect) {
+        solvedQuizIds.add(data.quizId);
+        syncSolvedQuizVisibility();
+      }
+      renderVrQuizPanel();
+    }
+  }
+
   const raycaster = new THREE.Raycaster();
   const tempMatrix = new THREE.Matrix4();
+
+  const reticleMesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.035, 0.052, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, depthTest: false })
+  );
+  reticleMesh.position.set(0, 0, -2.5);
+  camera.add(reticleMesh);
+
+  function triggerGazeSelect() {
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hits = raycaster.intersectObjects(interactables, false);
+    if (hits.length > 0) {
+      handleInteractableHit(hits[0].object);
+    }
+  }
 
   function setupController(index) {
     const controller = renderer.xr.getController(index);
     const lineGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0, 0, -10)
+      new THREE.Vector3(0, 0, -12)
     ]);
-    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
     controller.add(line);
 
     controller.addEventListener('selectstart', () => {
@@ -1933,14 +2260,11 @@
       raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
       raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
 
-      const hits = raycaster.intersectObjects(hotspotGroup.children, false);
+      const hits = raycaster.intersectObjects(interactables, false);
       if (hits.length > 0) {
-        const data = hits[0].object.userData;
-        if (data.type === 'move' && data.targetSceneId) {
-          viewer.loadScene(data.targetSceneId, 'same', 'same');
-        } else if (data.type === 'quiz' && data.quizId) {
-          openQuizModal(data.quizId);
-        }
+        handleInteractableHit(hits[0].object);
+      } else {
+        triggerGazeSelect();
       }
     });
 
@@ -1970,10 +2294,11 @@
       });
       currentSession = session;
       document.body.classList.add('webxr-presenting');
-      document.getElementById('vrStatusNote').textContent = 'WebXR VR表示中（終了するにはVRゴーグルのメニューまたは「PC表示」を押してください）';
+      document.getElementById('vrStatusNote').textContent = 'WebXR VR表示中（コントローラーのトリガーで矢印・クイズを選択）';
 
       session.addEventListener('end', () => {
         currentSession = null;
+        closeVrQuiz();
         document.body.classList.remove('webxr-presenting');
         if (document.getElementById('webxrModeBtn').classList.contains('active')) {
           document.getElementById('pcModeBtn').click();
@@ -1994,6 +2319,7 @@
 
   async function exitWebXR() {
     renderer.setAnimationLoop(null);
+    closeVrQuiz();
     document.body.classList.remove('webxr-presenting');
     if (currentSession) {
       try {
