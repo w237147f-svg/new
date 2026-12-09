@@ -329,6 +329,63 @@
     }
 
     /* ==========================================
+       PC表示 / Quest（首振り）表示 切り替え
+       ========================================== */
+    .view-mode-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .vr-status-note {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      display: none;
+    }
+
+    .vr-status-note.visible {
+      display: block;
+    }
+
+    /* ==========================================
        クイズモーダル
        ========================================== */
     .quiz-modal-backdrop {
@@ -488,6 +545,15 @@
 </div>
 
 <div id="panorama"></div>
+
+<div id="vrStatusNote" class="vr-status-note">
+  Quest 首振りモード：首を動かして見渡せます（コントローラーのトリガー／ポインターで矢印・クイズを選択）
+</div>
+
+<div class="view-mode-bar" role="group" aria-label="表示モード切り替え">
+  <button id="pcModeBtn" type="button" class="mode-btn active">PC表示</button>
+  <button id="vrModeBtn" type="button" class="mode-btn">Quest / 首振り表示</button>
+</div>
 
 <!-- クイズモーダル -->
 <div id="quizModalBackdrop" class="quiz-modal-backdrop" role="dialog" aria-modal="true">
@@ -704,7 +770,7 @@
       "category": "デコ活クイズ｜横断歩道と建物の壁面（1032）",
       "question": "横断歩道を渡って建物側へ移動するとき、脱炭素にもっともよい行動はどれ？",
       "choices": [
-        { "key": "A", "text": "横断歩道の手前で車が止まっても、急いで車に乗せてもらおうとする" },
+        { "key": "A", "text": "横断歩道の手前で車が止っても、急いで車に乗せてもらおうとする" },
         { "key": "B", "text": "建物のツタや植栽を傷つけないように大切にしながら、安全に徒歩で横断歩道を渡る" },
         { "key": "C", "text": "横断歩道がある場所でも、大きく遠回りして車道沿いを走り抜ける" }
       ],
@@ -3101,6 +3167,72 @@
     localStorage.removeItem(STORAGE_QUIZ_KEY);
     location.reload();
   });
+
+  // ==========================================
+  // PC表示 / Quest（首振り）表示 切り替え
+  // ==========================================
+  const pcModeBtn = document.getElementById('pcModeBtn');
+  const vrModeBtn = document.getElementById('vrModeBtn');
+  const vrStatusNote = document.getElementById('vrStatusNote');
+
+  let gyroEnabled = false;
+
+  async function enableHeadTracking() {
+    try {
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm !== 'granted') {
+          console.warn('センサーの許可が得られませんでした。');
+        }
+      }
+      if (!gyroEnabled && typeof viewer.startOrientation === 'function') {
+        viewer.startOrientation();
+        gyroEnabled = true;
+      }
+    } catch (err) {
+      console.warn('首振り連動の開始に失敗しました:', err);
+    }
+  }
+
+  function disableHeadTracking() {
+    if (gyroEnabled && typeof viewer.stopOrientation === 'function') {
+      viewer.stopOrientation();
+      gyroEnabled = false;
+    }
+  }
+
+  async function applyDisplayMode(isHeadLookMode) {
+    pcModeBtn.classList.toggle('active', !isHeadLookMode);
+    vrModeBtn.classList.toggle('active', isHeadLookMode);
+    vrStatusNote.classList.toggle('visible', isHeadLookMode);
+
+    if (isHeadLookMode) {
+      if (isEditMode) {
+        toggleEditBtn.click();
+      }
+      await enableHeadTracking();
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } else {
+      disableHeadTracking();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    setTimeout(() => {
+      if (typeof viewer.resize === 'function') {
+        viewer.resize();
+      }
+    }, 60);
+  }
+
+  pcModeBtn.addEventListener('click', () => applyDisplayMode(false));
+  vrModeBtn.addEventListener('click', () => applyDisplayMode(true));
 </script>
 
 </body>
