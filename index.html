@@ -2178,15 +2178,15 @@
     renderVrQuizPanel();
   }
 
-  // 現在位置からさらに90度回転させた座標変換
+  // 逆方向に90度回転させた座標変換（符号反転）
   function pitchYawToVector3(pitchDeg, yawDeg, radius = 12) {
     const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
     const yawRad = THREE.MathUtils.degToRad(yawDeg);
     const cosPitch = Math.cos(pitchRad);
 
-    const x = radius * cosPitch * Math.cos(yawRad);
+    const x = -radius * cosPitch * Math.cos(yawRad);
     const y = radius * Math.sin(pitchRad);
-    const z = radius * cosPitch * Math.sin(yawRad);
+    const z = -radius * cosPitch * Math.sin(yawRad);
     return new THREE.Vector3(x, y, z);
   }
 
