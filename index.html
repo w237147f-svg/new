@@ -1839,12 +1839,12 @@
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
   scene.add(camera);
 
-  // 360°天球（内側から見たときの左右反転を防ぐため scale.x = -1 に設定）
+  // 360°天球（内側から見たときの左右反転を防ぐため scale.x = -1、回転は 0 でPannellum正面と一致）
   const skyGeo = new THREE.SphereGeometry(40, 64, 40);
   const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   skyMesh.scale.x = -1;
-  skyMesh.rotation.y = Math.PI / 2;
+  skyMesh.rotation.y = 0;
   scene.add(skyMesh);
 
   // ホットスポット（移動矢印・クイズピン）グループ
@@ -1933,6 +1933,101 @@
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
+  }
+
+  // PCと同じシェブロン矢印（^）＋ラベルのテクスチャ
+  function createMoveArrowTexture(labelText) {
+    return createTextTexture(320, 260, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, 105);
+      ctx.beginPath();
+      ctx.moveTo(-58, 26);
+      ctx.lineTo(0, -32);
+      ctx.lineTo(58, 26);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 16;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 8;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.stroke();
+      ctx.restore();
+
+      if (labelText) {
+        ctx.font = 'bold 24px sans-serif';
+        const textW = ctx.measureText(labelText).width;
+        const boxW = Math.min(w - 24, textW + 32);
+        const boxX = (w - boxW) / 2;
+        const boxY = 178;
+
+        ctx.fillStyle = 'rgba(15, 15, 15, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, 44, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, w / 2, boxY + 23);
+      }
+    });
+  }
+
+  // PCと同じ「？」丸バッジ＋タグのテクスチャ
+  function createQuizPinTexture(tagText) {
+    return createTextTexture(320, 220, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = 74;
+      const r = 42;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(16, 185, 129, 0.8)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+
+      const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      grad.addColorStop(0, '#10b981');
+      grad.addColorStop(1, '#059669');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('？', cx, cy + 2);
+
+      const label = tagText || 'クイズ';
+      ctx.font = 'bold 22px sans-serif';
+      const textW = ctx.measureText(label).width;
+      const boxW = Math.min(w - 20, textW + 28);
+      const boxX = (w - boxW) / 2;
+      const boxY = 134;
+
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, 40, 12);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.65)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fillText(label, cx, boxY + 21);
+    });
   }
 
   function renderVrQuizPanel() {
@@ -2083,6 +2178,7 @@
     renderVrQuizPanel();
   }
 
+  // Pannellum正面(yaw=0, pitch=0)を -Z 方向とし、右(+yaw)を +X、左(-yaw)を -X に配置
   function pitchYawToVector3(pitchDeg, yawDeg, radius = 12) {
     const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
     const yawRad = THREE.MathUtils.degToRad(yawDeg);
@@ -2092,27 +2188,6 @@
     const y = radius * Math.sin(pitchRad);
     const z = -radius * cosPitch * Math.cos(yawRad);
     return new THREE.Vector3(x, y, z);
-  }
-
-  function createHotspotLabelSprite(text, bgColor = 'rgba(15, 23, 42, 0.88)') {
-    const tex = createTextTexture(360, 76, (ctx, w, h) => {
-      ctx.fillStyle = bgColor;
-      ctx.beginPath();
-      ctx.roundRect(8, 8, w - 16, h - 16, 18);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, w / 2, h / 2 + 2);
-    });
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    sprite.scale.set(2.2, 0.46, 1);
-    return sprite;
   }
 
   const textureLoader = new THREE.TextureLoader();
@@ -2137,47 +2212,32 @@
     const sc = scenesData[currentXrSceneId];
     if (!sc) return;
 
-    const moveGeo = new THREE.ConeGeometry(0.55, 1.2, 20);
-    const moveMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    // 移動アイコン（PCと同じシェブロン矢印＋ラベルの2D板）
     (sc.hotSpots || []).forEach((hs) => {
-      const group = new THREE.Group();
-      const pos = pitchYawToVector3(hs.pitch, hs.yaw, 12);
-      group.position.copy(pos);
-      group.lookAt(0, 0, 0);
-
-      const cone = new THREE.Mesh(moveGeo, moveMat);
-      cone.rotateX(Math.PI / 2);
-      cone.userData = { type: 'move', targetSceneId: hs.sceneId };
-      group.add(cone);
-      interactables.push(cone);
-
-      const label = createHotspotLabelSprite(hs.label || '移動');
-      label.position.set(0, -0.95, 0);
-      group.add(label);
-
-      hotspotGroup.add(group);
+      const arrowTex = createMoveArrowTexture(hs.label || '移動');
+      const arrowMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.1, 1.7),
+        new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true, depthTest: false })
+      );
+      arrowMesh.position.copy(pitchYawToVector3(hs.pitch, hs.yaw, 12));
+      arrowMesh.userData = { type: 'move', targetSceneId: hs.sceneId, isBillboard: true };
+      hotspotGroup.add(arrowMesh);
+      interactables.push(arrowMesh);
     });
 
-    const quizGeo = new THREE.SphereGeometry(0.55, 24, 24);
-    const quizMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+    // クイズピン（PCと同じ緑の「？」バッジ＋タグの2D板）
     (sceneQuizPins[currentXrSceneId] || []).forEach((qz) => {
       if (solvedQuizIds.has(qz.quizId)) return;
 
-      const group = new THREE.Group();
-      const pos = pitchYawToVector3(qz.pitch, qz.yaw, 11.5);
-      group.position.copy(pos);
-      group.lookAt(0, 0, 0);
-
-      const sphere = new THREE.Mesh(quizGeo, quizMat);
-      sphere.userData = { type: 'quiz', quizId: qz.quizId };
-      group.add(sphere);
-      interactables.push(sphere);
-
-      const label = createHotspotLabelSprite(qz.tag || 'クイズ？', 'rgba(6, 78, 59, 0.92)');
-      label.position.set(0, -0.92, 0);
-      group.add(label);
-
-      hotspotGroup.add(group);
+      const pinTex = createQuizPinTexture(qz.tag || 'クイズ');
+      const pinMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.0, 1.38),
+        new THREE.MeshBasicMaterial({ map: pinTex, transparent: true, depthTest: false })
+      );
+      pinMesh.position.copy(pitchYawToVector3(qz.pitch, qz.yaw, 11.5));
+      pinMesh.userData = { type: 'quiz', quizId: qz.quizId, isBillboard: true };
+      hotspotGroup.add(pinMesh);
+      interactables.push(pinMesh);
     });
   }
 
@@ -2308,6 +2368,11 @@
       await renderer.xr.setSession(session);
       loadPanoramaTexture(sceneId || viewer.getScene());
       renderer.setAnimationLoop(() => {
+        hotspotGroup.children.forEach((obj) => {
+          if (obj.userData && obj.userData.isBillboard) {
+            obj.lookAt(camera.position);
+          }
+        });
         renderer.render(scene, camera);
       });
     } catch (err) {
