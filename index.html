@@ -14,7 +14,7 @@
     }
   </script>
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -59,6 +59,7 @@
       flex-direction: column;
       gap: 6px;
       pointer-events: none;
+      max-width: min(440px, calc(100vw - 260px));
     }
 
     .scene-badge, .progress-badge {
@@ -73,12 +74,14 @@
       letter-spacing: 0.04em;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       width: fit-content;
+      max-width: 100%;
     }
 
     .progress-badge {
       font-size: 12px;
       color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.35);
+      line-height: 1.45;
     }
 
     /* ==========================================
@@ -409,7 +412,7 @@
     }
 
     /* ==========================================
-       クイズモーダル
+       クイズモーダル・結果モーダル
        ========================================== */
     .quiz-modal-backdrop {
       position: fixed;
@@ -429,7 +432,7 @@
 
     .quiz-modal {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: #111827;
       color: #f9fafb;
       border-radius: 16px;
@@ -548,8 +551,8 @@
 <body>
 
 <div class="top-left-hud">
-  <div id="sceneBadge" class="scene-badge">シーン: 1030</div>
-  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 / 53 問</div>
+  <div id="sceneBadge" class="scene-badge">シーン: --</div>
+  <div id="progressBadge" class="progress-badge">脱炭素クイズ正解: 0 問（各区分3問で終了）</div>
 </div>
 
 <!-- 右上の編集コントロールUI -->
@@ -601,11 +604,82 @@
 <script>
   const STORAGE_SCENES_KEY = 'panorama_hotspots_v29';
   const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v29';
+  const TARGET_PER_GENRE = 3;
+
+  const GENRES = {
+    g1: { name: "室内機器・省エネ区分" },
+    g2: { name: "資源循環・分別区分" },
+    g3: { name: "建物設備・温熱照明区分" },
+    g4: { name: "移動・交通区分" },
+    g5: { name: "屋外環境・暑さ対策区分" },
+    g6: { name: "施設管理・制度・共有区分" }
+  };
+
+  const QUIZ_GENRE_MAP = {
+    aircon: "g1",
+    tv: "g1",
+    copier: "g1",
+    daily_habit: "g1",
+    q1076_curved_stairs_rail: "g1",
+
+    water: "g2",
+    trash: "g2",
+    q1038_colonade_entry: "g2",
+    q1043_arched_corridor: "g2",
+    q1046_bench_clock_tree: "g2",
+    q1049_stone_wall_steps: "g2",
+    q1050_autumn_leaf_avenue: "g2",
+    q1070_pond_and_trees: "g2",
+    q1077_hall_brochure_exit: "g2",
+    q1078_vending_machine_corridor: "g2",
+
+    window_sun: "g3",
+    hall_light: "g3",
+    atrium_hvac: "g3",
+    seasonal_wear: "g3",
+    window_insulation: "g3",
+    q1040_colonade_walk: "g3",
+    q1041_tactile_door: "g3",
+    q1042_curved_steps_glass: "g3",
+    q1044_ceiling_junction: "g3",
+    q1066_glass_skybridge: "g3",
+    q1068_curved_glass_hall: "g3",
+    q1071_poster_window: "g3",
+    q1072_panoramic_glass: "g3",
+    q1073_glass_entrance: "g3",
+    q1075_lobby_window_light: "g3",
+
+    elevator: "g4",
+    stairs: "g4",
+    smart_move: "g4",
+    q1030_walk_path: "g4",
+    q1031_lawn_open: "g4",
+    q1032_crosswalk: "g4",
+    q1034_slope_steps: "g4",
+    q1036_loop_road: "g4",
+    q1051_tree_lined_paths: "g4",
+    q1054_round_building_path: "g4",
+    q1070_parking_way: "g4",
+
+    q1033_piloti_shade: "g5",
+    q1035_plaza_light: "g5",
+    q1037_gate_trees: "g5",
+    q1045_brick_plaza_open: "g5",
+    q1047_eaves_walkway: "g5",
+    q1069_winter_trees_fork: "g5",
+
+    info_sharing: "g6",
+    q1048_sign_path_trees: "g6",
+    q1052_construction_path: "g6",
+    q1053_glass_hall_plaza: "g6",
+    q1055_concrete_corridor: "g6",
+    q1074_arch_corridor_plaza: "g6"
+  };
 
   // VRシーン連動・正解A/B/C均等配分・小学生向けやさしい解説＆用語メモ付き（全53問）
   const quizzesData = {
     "water": {
-      "category": "デコ活クイズ｜水道・給水周り",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【給水スポット前・マイボトル利用】容器のCO2を減らす工夫として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "毎回使い捨て容器を買わず、衛生的だと思って毎晩熱湯と洗剤で念入りに洗う" },
@@ -616,7 +690,7 @@
       "explanation": "ボトルを新しく作るエネルギーや買い替えのほうが負担が大きいよ。汚れやにおい、カビが気になるときは洗剤でしっかり洗おう。"
     },
     "copier": {
-      "category": "デコ活クイズ｜コピー機・紙周り",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
       "question": "【コピー機前・会議資料配布】15人分の20ページ資料を共有する際、もっとも負荷を抑えられるのはどれ？",
       "choices": [
         { "key": "A", "text": "紙の廃棄を減らすため、全員が新しいタブレットを1台ずつ購入して配布する" },
@@ -627,7 +701,7 @@
       "explanation": "タブレットやスマホを新しく1台作るには、たくさんの電気とCO2がかかるよ。今ある画面で見て、紙は必要な分だけ使おう。"
     },
     "aircon": {
-      "category": "デコ活クイズ｜夏の冷房運転",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
       "question": "【エアコン稼働中の室内・28℃設定】消費電力を抑える運転として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "「自動」運転にして、サーキュレーターや扇風機で空気を循環させる" },
@@ -638,7 +712,7 @@
       "explanation": "「弱風」だと部屋が冷えるまで時間がかかり、かえって電気を使うことがあるよ。風を混ぜると早く涼しくなる。"
     },
     "tv": {
-      "category": "デコ活クイズ｜テレビ画面・ディスプレイ周り",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
       "question": "【モニター・テレビ前の部屋・45分中断】省エネの観点から、もっとも適切な対応はどれ？",
       "choices": [
         { "key": "A", "text": "画面の明るさを半分に下げたまま、映像を流し続ける" },
@@ -649,7 +723,7 @@
       "explanation": "画面に動く絵を出しておくだけでは、あまり節電にならないよ。録画予約や更新がないなら、使わないときは切るのが基本。（※待機電力＝使っていないときでも、コンセントにつながっているだけで出る電気）"
     },
     "trash": {
-      "category": "デコ活クイズ｜ごみ箱・分別",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【分別回収ボックス前・ペットボトル】再資源化の質を高める行動として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "プラスチック同士なので、キャップとラベルをつけたまま潰して入れる" },
@@ -660,7 +734,7 @@
       "explanation": "キャップやラベルは別のプラスチックなので分けると作り直しやすいよ。お湯をわかす手間はかけず、水でさっとすすごう。"
     },
     "elevator": {
-      "category": "デコ活クイズ｜エレベーターホール",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【エレベーターホール・1階→3階・手荷物少なめ】建物内の移動として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "階段を使い、昇降機の稼働回数自体を減らす" },
@@ -671,7 +745,7 @@
       "explanation": "電気を少しもどすしくみ（回生ブレーキ）があっても、動かすこと自体のムダは残るよ。荷物や体調に問題がなければ階段がかんたん。"
     },
     "stairs": {
-      "category": "デコ活クイズ｜階段昇降",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【階段前・2フロア移動・体調良好】昇降設備の扱いとして、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "1〜2階は誤差なので、毎回エレベーターを呼ぶ" },
@@ -682,7 +756,7 @@
       "explanation": "エレベーターは動き始めに大きな力を使うよ。少しの段差なら階段を使うと建物全体の電気を減らせる。"
     },
     "window_sun": {
-      "category": "デコ活クイズ｜夏の窓辺と日射",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【晴天・夏昼の窓辺・冷房中】日射による室温上昇を抑える対策として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "窓の内側に白いレースカーテンを閉めて対処する" },
@@ -693,7 +767,7 @@
       "explanation": "部屋の中に太陽の熱が入ってから止めるより、外でふさいだほうがずっと涼しいよ。"
     },
     "hall_light": {
-      "category": "デコ活クイズ｜共用部照明",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【昼光が入る廊下・非常灯以外】消灯判断として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "突入電流はごく短時間なので、不要な区画は消す" },
@@ -704,7 +778,7 @@
       "explanation": "「つけたり消したりすると損」は昔の思いこみになりやすいよ。明るい場所や使わない場所は消そう。（※突入電流＝スイッチを入れた瞬間に一瞬だけ流れる電気のこと）"
     },
     "atrium_hvac": {
-      "category": "デコ活クイズ｜吹き抜け空間の空調",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【冬・吹き抜けホール】足元の冷えと省エネを両立する工夫として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "暖気を押し下げるため、上向き・強風で運転する" },
@@ -715,7 +789,7 @@
       "explanation": "あたたかい空気は上にたまりやすいから、扇風機などで下にまぜると足元もあたたかくなるよ。"
     },
     "seasonal_wear": {
-      "category": "デコ活クイズ｜季節の服装",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【冷暖房中の館内】服装の工夫が脱炭素につながる理由として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "季節ごとの買い替えが増えて、資源循環が回るから" },
@@ -726,7 +800,7 @@
       "explanation": "服でちょうどいい暑さ・寒さにできれば、エアコンの設定を少しゆるめられて電気代もCO2も減るよ。"
     },
     "window_insulation": {
-      "category": "デコ活クイズ｜窓辺の断熱・気密",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【冬・暖房中の窓際】熱損失を抑える対策として、もっとも優先度が高いのはどれ？",
       "choices": [
         { "key": "A", "text": "窓に断熱シートや厚手カーテンを使い、開口部からの放熱を抑える" },
@@ -737,7 +811,7 @@
       "explanation": "部屋の中でいちばん熱が逃げやすいのは窓ガラスだよ。まずは窓から熱がにげるのをふせごう。"
     },
     "daily_habit": {
-      "category": "デコ活クイズ｜離席・退出時の省エネ",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
       "question": "【作業デスク・45分離席】ノートPCの扱いとして、もっともバランスの良いのはどれ？",
       "choices": [
         { "key": "A", "text": "画面輝度だけを最小にして、作業画面を残す" },
@@ -748,7 +822,7 @@
       "explanation": "45分くらいなら、ねむらせる（スリープ）ほうが電気も減り、つけ直す手間や電力も少ないよ。"
     },
     "smart_move": {
-      "category": "デコ活クイズ｜バイト先への移動・通路",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【キャンパス出口・3km先のバイト先へ週4移動】「バス＝常に最良」と言えない理由として、もっとも的確なのはどれ？",
       "choices": [
         { "key": "A", "text": "路線バスは再エネ電力で走るため、乗車数が0人でも排出が増えないから" },
@@ -759,7 +833,7 @@
       "explanation": "バスのCO2を乗っている人数でわると、ガラガラのときは1人あたりの量が高くなることがあるよ。（※HV＝ガソリンと電気をまぜて走る車、EV＝電気だけで走る車）"
     },
     "info_sharing": {
-      "category": "デコ活クイズ｜共用スペース・意識共有",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【掲示板・共用スペース】脱炭素行動を周囲へ広げやすい工夫として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "光熱費減や快適さなど、暮らしのメリットと結びつけて共有する" },
@@ -770,7 +844,7 @@
       "explanation": "「おトク」「ラク」「気持ちいい」とつながると、まわりの人もまねしやすくなるよ。"
     },
     "q1030_walk_path": {
-      "category": "デコ活クイズ｜歩道と案内サイン（1030）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【案内サインのある平坦な歩道・約1km移動】CO2を抑えやすい選び方はどれ？",
       "choices": [
         { "key": "A", "text": "軽自動車を1人で運転して向かう" },
@@ -781,7 +855,7 @@
       "explanation": "1kmくらいの距離は、車だとエンジンがあたたまりきる前に着いてしまい効率が落ちるよ。歩きか自転車がいちばん。"
     },
     "q1031_lawn_open": {
-      "category": "デコ活クイズ｜車道沿いと停車時対応（1031）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【車道沿いの発進・加速時】燃費を一番悪化させやすい操作はどれ？",
       "choices": [
         { "key": "A", "text": "5秒で20km/h目安のゆるやかな発進にする" },
@@ -792,7 +866,7 @@
       "explanation": "急にスピードを出すと、ガソリンや電気をとてもたくさん使うよ。ゆっくり発進しよう。"
     },
     "q1032_crosswalk": {
-      "category": "デコ活クイズ｜横断歩道・歩行者動線（1032）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【交差点手前の減速時】効率の良い減速操作として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "手前からアクセルを戻し、回生・エンジンブレーキを活用する" },
@@ -803,7 +877,7 @@
       "explanation": "手前からアクセルをはなすと、ムダな燃料を使わずに止まれるしくみが働くよ。（※回生ブレーキ＝ブレーキをかけるときの勢いを電気にもどしてためるしくみ）"
     },
     "q1033_piloti_shade": {
-      "category": "デコ活クイズ｜ピロティ・屋根付き通路（1033）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【真夏35℃・ピロティ下】日陰の歩行空間が省エネにつながる間接効果はどれ？",
       "choices": [
         { "key": "A", "text": "屋根の下に入ると、外気温そのものが常に10℃下がること" },
@@ -814,7 +888,7 @@
       "explanation": "屋根のある日陰を歩けるだけで、暑さに負けて車に乗ったり冷房の部屋に逃げ込んだりする回数が減るよ。"
     },
     "q1034_slope_steps": {
-      "category": "デコ活クイズ｜階段とスロープ（1034）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【階段・スロープ前・1階→2階・体調良好】階段利用の利点として、もっとも的確なのはどれ？",
       "choices": [
         { "key": "A", "text": "電力は変わらないが、運動量だけが増える" },
@@ -825,7 +899,7 @@
       "explanation": "階段を使うと電気代が下がるだけでなく、エレベーター待ちの列もへらせるよ。"
     },
     "q1035_plaza_light": {
-      "category": "デコ活クイズ｜屋外広場の照明管理（1035）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【LED化後の屋外広場】「リバウンド効果」にあたる現象はどれ？",
       "choices": [
         { "key": "A", "text": "電気代が下がった安心感から、点灯時間や台数を増やすこと" },
@@ -836,7 +910,7 @@
       "explanation": "省エネで安くなったからといって使いすぎてしまうと、せっかくの減り分が消えてしまうよ。（※リバウンド効果＝省エネで電気代が安くなった安心感から、かえって使いすぎてしまうこと）"
     },
     "q1036_loop_road": {
-      "category": "デコ活クイズ｜ロータリー・周回道路（1036）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【周回道路・出発前点検】燃費悪化を防ぐ準備として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "空気圧を少し下げて、接地面積を増やす" },
@@ -847,7 +921,7 @@
       "explanation": "タイヤの空気が少ないと転がりにくく、重い荷物があると動かす力も余計にかかるよ。"
     },
     "q1037_gate_trees": {
-      "category": "デコ活クイズ｜並木・木陰の活用（1037）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【夏・建物南西の並木道】街路樹が熱環境を和らげる仕組みはどれ？",
       "choices": [
         { "key": "A", "text": "夜間に昼より多くCO2を吸って、外気を冷やす" },
@@ -858,7 +932,7 @@
       "explanation": "木の葉が日差しをさえぎり、葉から水分がにげるときの涼しさでまわりの熱を下げてくれるよ。"
     },
     "q1038_colonade_entry": {
-      "category": "デコ活クイズ｜回廊入口と給水行動（1038）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【回廊入口・ボトル選択】LCA視点で納得感が高い理解はどれ？",
       "choices": [
         { "key": "A", "text": "製造負荷は高くても、繰り返し使うと1回あたりが下がる" },
@@ -869,7 +943,7 @@
       "explanation": "作るのに力がかかっても、何十回も使えば1回あたりのCO2はぐっと小さくなるよ。（※LCA＝作る・運ぶ・使う・捨てるまで、一生分のCO2の量）"
     },
     "q1040_colonade_walk": {
-      "category": "デコ活クイズ｜屋外から屋内への切替（1040）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【回廊から入室直後・少人数】空調と照明の扱いとして、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "全室・最大出力で一気に冷やす" },
@@ -880,7 +954,7 @@
       "explanation": "いる場所だけを冷やしたりあたためたりして、ドアの開けっ放しをなくすのがいちばん効くよ。"
     },
     "q1041_tactile_door": {
-      "category": "デコ活クイズ｜出入口の動線と空調（1041）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【風除室・二重扉の前】省エネに効く主な理由はどれ？",
       "choices": [
         { "key": "A", "text": "ドアの開閉モーターが発電するから" },
@@ -891,7 +965,7 @@
       "explanation": "ドアを2重にして間に小部屋を作ると、外の暑い空気や寒い空気が一気に流れこむのをふせげるよ。"
     },
     "q1042_curved_steps_glass": {
-      "category": "デコ活クイズ｜ガラス回廊の採光・遮熱（1042）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【西日が差すガラス回廊・午後】冷房と照明のバランスとして、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "ブラインドで日射を遮り、足りる範囲の照明を消す" },
@@ -902,7 +976,7 @@
       "explanation": "強い日差しで部屋があつくなると冷房ががんばりすぎるよ。熱をふさぎつつ、いらない明かりは消そう。"
     },
     "q1043_arched_corridor": {
-      "category": "デコ活クイズ｜回廊でのごみ処理（1043）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【回廊の分別箱前】汚れや禁忌品を混ぜない最大の理由はどれ？",
       "choices": [
         { "key": "A", "text": "運搬車の重量制限を超えるから" },
@@ -913,7 +987,7 @@
       "explanation": "汚れやちがうものが少し混ざるだけで、まわりのリサイクル品まで燃やすごみになってしまうことがあるよ。"
     },
     "q1044_ceiling_junction": {
-      "category": "デコ活クイズ｜回廊の分岐と天井照明（1044）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【人通りの少ない分岐通路】照明制御として、もっとも効きやすいのはどれ？",
       "choices": [
         { "key": "A", "text": "球切れ防止のため、終日100%点灯する" },
@@ -924,7 +998,7 @@
       "explanation": "人が通らない時間ずっとつけておくより、いるときだけ光るしくみのほうが電気を減らせるよ。"
     },
     "q1045_brick_plaza_open": {
-      "category": "デコ活クイズ｜広いレンガ敷きの広場（1045）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【夏・レンガ敷き広場】表面温度を上げにくい工夫はどれ？",
       "choices": [
         { "key": "A", "text": "保水性舗装や緑地を組み合わせる" },
@@ -935,7 +1009,7 @@
       "explanation": "水をふくめる地面や草木があると、水がかわくときの涼しさで地面が熱くなりにくいよ。"
     },
     "q1046_bench_clock_tree": {
-      "category": "デコ活クイズ｜時計塔・ベンチと木々（1046）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【広場ベンチ・エコバッグ利用】LCA的に一番大事な使い方はどれ？",
       "choices": [
         { "key": "A", "text": "丈夫な素材を何枚も買い揃える" },
@@ -946,7 +1020,7 @@
       "explanation": "しっかりしたバッグほど作るのにエネルギーがかかるよ。たくさん買い集めず、1つを長く使おう。（※LCA＝一生分のCO2の量）"
     },
     "q1047_eaves_walkway": {
-      "category": "デコ活クイズ｜ひさし沿い歩道と服装（1047）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【庇（ひさし）の下】季節ごとの利点として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "冬の日差しだけを遮る" },
@@ -957,7 +1031,7 @@
       "explanation": "夏は太陽が高いから日陰になり、冬は低いから部屋に光が入りやすい、建物のじょうずな形だよ。"
     },
     "q1048_sign_path_trees": {
-      "category": "デコ活クイズ｜案内板と並木道（1048）",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【案内板前・キャンパス内物流・受取】配送由来のCO2を減らす受け取り方はどれ？",
       "choices": [
         { "key": "A", "text": "置き配・宅配ボックス・まとめて受取を使う" },
@@ -968,7 +1042,7 @@
       "explanation": "受け取れずに何度もトラックが走ると、そのぶんCO2が増えるよ。1回で受け取れる工夫をしよう。"
     },
     "q1049_stone_wall_steps": {
-      "category": "デコ活クイズ｜石積み花壇と階段・通路（1049）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【石積み花壇・資材循環】リユースがリサイクルより優先される理由はどれ？",
       "choices": [
         { "key": "A", "text": "リサイクルは法的に制限されているから" },
@@ -979,7 +1053,7 @@
       "explanation": "とかしたりくだいたりする手間がいらないぶん、そのまま使うほうがエネルギーが少ないよ。"
     },
     "q1050_autumn_leaf_avenue": {
-      "category": "デコ活クイズ｜並木道の維持管理（1050）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【落ち葉が積もる並木道】維持管理として、もっとも望ましいのはどれ？",
       "choices": [
         { "key": "A", "text": "プラスチックごみと混ぜて埋める" },
@@ -990,7 +1064,7 @@
       "explanation": "プラスチックをまぜずに分けると、土にかえす肥料（たいひ）や電気のもととして活かしやすいよ。"
     },
     "q1051_tree_lined_paths": {
-      "category": "デコ活クイズ｜建物間の通路と落葉樹（1051）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【並木通路・車通勤/通学】エコドライブの観点で、もっとも不適切なものはどれ？",
       "choices": [
         { "key": "A", "text": "冬季の窓霜取りを兼ねて、停車中に長時間の暖機運転を続ける" },
@@ -1001,7 +1075,7 @@
       "explanation": "今の車は長くエンジンをあたためなくても走れるよ。止まったまま長くかけるとガソリンがムダになる。"
     },
     "q1052_construction_path": {
-      "category": "デコ活クイズ｜改修・工事中の動線（1052）",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【改修工事中の通路】建て替えより断熱改修・設備更新が選ばれる理由はどれ？",
       "choices": [
         { "key": "A", "text": "改修工事は電力ゼロで進むから" },
@@ -1012,7 +1086,7 @@
       "explanation": "ぜんぶこわして新しく作るには大きなCO2が出るよ。使える骨組みを残して直すと減らせる。"
     },
     "q1053_glass_hall_plaza": {
-      "category": "デコ活クイズ｜ガラス棟前ホール（1053）",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【ガラス棟ホール・設備運用】長寿命化が脱炭素に効く理由はどれ？",
       "choices": [
         { "key": "A", "text": "古い機器ほど、常に消費電力が低いから" },
@@ -1023,7 +1097,7 @@
       "explanation": "新しいものを作るCO2を減らせるのは大きな利点だよ。ただ、すごく古い冷暖房などは電気代とのくらべ合いも大切。"
     },
     "q1054_round_building_path": {
-      "category": "デコ活クイズ｜植栽と小径の移動（1054）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【植栽沿いの小径・同距離移動】1人あたりCO2が最も少なくなりやすいのはどれ？",
       "choices": [
         { "key": "A", "text": "鉄道（電車）" },
@@ -1034,7 +1108,7 @@
       "explanation": "電車はたくさんの人を一度に運べるから、1人あたりのCO2が小さくなりやすいよ。"
     },
     "q1055_concrete_corridor": {
-      "category": "デコ活クイズ｜分岐回廊での省エネ判断（1055）",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【複数室へつながる回廊】ゾーニングが効く理由はどれ？",
       "choices": [
         { "key": "A", "text": "全室まとめて動かす方が、起動回数が減るから" },
@@ -1045,7 +1119,7 @@
       "explanation": "誰もいない部屋まで冷やしたりあたためたりしないことで、ムダな電気を止められるよ。（※ゾーニング＝使う部屋や時間だけを分けること）"
     },
     "q1066_glass_skybridge": {
-      "category": "デコ活クイズ｜ガラス渡り廊下（1066）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【昼間のガラス渡り廊下】夏場に冷房効率を落とさず採光する工夫はどれ？",
       "choices": [
         { "key": "A", "text": "ガラスを黒塗りして、照明を全灯にする" },
@@ -1056,7 +1130,7 @@
       "explanation": "「明るさ」は通して「あつさ」だけをへらすフィルムやガラスを使うと、電気を節約しやすいよ。"
     },
     "q1068_curved_glass_hall": {
-      "category": "デコ活クイズ｜冬場のガラス棟と熱損失（1068）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【冬・晴天のガラス棟】ガラス面の効率的な使い方はどれ？",
       "choices": [
         { "key": "A", "text": "昼は開けて採熱し、夜は閉めて断熱する" },
@@ -1067,7 +1141,7 @@
       "explanation": "昼は太陽のあたたかさを入れ、夜はカーテンやとびらで熱がにげるのをふせぐのがじょうずな使い方。"
     },
     "q1069_winter_trees_fork": {
-      "category": "デコ活クイズ｜落葉樹の季節特性（1069）",
+      "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
       "question": "【建物南側の落葉樹エリア】季節差に合いやすい樹種特性はどれ？",
       "choices": [
         { "key": "A", "text": "一年中、濃い葉で遮り続ける" },
@@ -1078,7 +1152,7 @@
       "explanation": "夏は葉っぱが日よけになり、冬は葉が落ちておひさまが入る木は、季節に合わせてはたらいてくれるよ。"
     },
     "q1070_parking_way": {
-      "category": "デコ活クイズ｜奥の駐車場と並木・通路（1070）",
+      "category": "デコ活クイズ｜移動・交通区分",
       "question": "【駐車場付近・パークアンドライド】CO2削減につながる理由はどれ？",
       "choices": [
         { "key": "A", "text": "駐車場でアイドリングすると、減るから" },
@@ -1089,7 +1163,7 @@
       "explanation": "渋滞で車がノロノロ走ると燃費がわるくなるよ。混む場所だけ電車に乗りかえると減らせる。（※パークアンドライド＝駅まで車、混む街中は電車などに乗りかえること）"
     },
     "q1070_pond_and_trees": {
-      "category": "デコ活クイズ｜水辺・緑地とプラごみ対策（1070）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【水辺・緑地の散策路】容器ごみと水辺保全の両面で、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "飲み残しやプラ容器を持ち帰り・分別し、池や側溝への流出を防ぐ" },
@@ -1100,7 +1174,7 @@
       "explanation": "ごみが水辺や川に流れると生き物が困るし、正しく分別して持ち帰るほうがリサイクルもしやすいよ。"
     },
     "q1071_poster_window": {
-      "category": "デコ活クイズ｜窓辺の掲示と日射対策（1071）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【夏・西向き大窓の掲示エリア】まず優先すべき対策はどれ？",
       "choices": [
         { "key": "A", "text": "開けたまま、冷房を20℃にする" },
@@ -1111,7 +1185,7 @@
       "explanation": "強い西日で部屋があつくなる前に、ブラインドなどで熱をさえぎるほうがずっとかんたんに冷えるよ。"
     },
     "q1072_panoramic_glass": {
-      "category": "デコ活クイズ｜大開口ホールと窓際環境（1072）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【大開口ホール・冷暖房中】窓際での快適性と省エネを両立する工夫はどれ？",
       "choices": [
         { "key": "A", "text": "窓際を無対策のままにして、ホール全体の冷暖房を2〜3℃ずつ強める" },
@@ -1122,7 +1196,7 @@
       "explanation": "広いホール全体の温度をむりやり変えるより、窓ぎわの暑さ・寒さをふさぐほうがムダが少ないよ。"
     },
     "q1073_glass_entrance": {
-      "category": "デコ活クイズ｜風除室・出入口の運用（1073）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【二重扉のホール出入口】効果を損なう行動はどれ？",
       "choices": [
         { "key": "A", "text": "内外ともストッパーで開け放つ" },
@@ -1133,7 +1207,7 @@
       "explanation": "2重のドアを両方とも開けっぱなしにすると、外の空気がそのまま入って冷暖房がにげてしまうよ。"
     },
     "q1074_arch_corridor_plaza": {
-      "category": "デコ活クイズ｜回廊と広場の電力運用（1074）",
+      "category": "デコ活クイズ｜施設管理・制度・共有区分",
       "question": "【回廊・広場エリアの電力運用】脱炭素への寄与が最も大きい選び方はどれ？",
       "choices": [
         { "key": "A", "text": "火力比率が高いプランのまま、維持する" },
@@ -1144,7 +1218,7 @@
       "explanation": "太陽光や風力などの電気に替えても、そもそも使う量を減らすことが大事。両方あわせてはじめて大きく減るよ。"
     },
     "q1075_lobby_window_light": {
-      "category": "デコ活クイズ｜ロビーのゾーン制御（1075）",
+      "category": "デコ活クイズ｜建物設備・温熱照明区分",
       "question": "【昼間・窓際が明るいロビー】タスク・アンビエント照明の考え方はどれ？",
       "choices": [
         { "key": "A", "text": "全体を最大照度で、均一に照らす" },
@@ -1155,7 +1229,7 @@
       "explanation": "部屋ぜんぶをまぶしくするより、必要な手元だけを明るくするほうが電気を節約できるよ。"
     },
     "q1076_curved_stairs_rail": {
-      "category": "デコ活クイズ｜吹き抜け階段と気流（1076）",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
       "question": "【吹き抜け階段・高効率機器更新後】削減効果を守る行動はどれ？",
       "choices": [
         { "key": "A", "text": "設定や時間を緩めず、適正運用を続ける" },
@@ -1166,7 +1240,7 @@
       "explanation": "省エネの機械にかえても、使い方がゆるむと電気代はもどってしまうよ。"
     },
     "q1077_hall_brochure_exit": {
-      "category": "デコ活クイズ｜パンフレット架と出入口（1077）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【パンフレット架前】紙・電力・廃棄をまとめて抑える方法はどれ？",
       "choices": [
         { "key": "A", "text": "余りを見込んで、片面カラーで多めに刷る" },
@@ -1177,7 +1251,7 @@
       "explanation": "スマホやQRで見られるものはそれで見て、紙は必要なぶんだけまとめて印刷するとムダがないよ。"
     },
     "q1078_vending_machine_corridor": {
-      "category": "デコ活クイズ｜自販機周辺の分別と容器削減（1078）",
+      "category": "デコ活クイズ｜資源循環・分別区分",
       "question": "【自販機横・容器削減】3Rの優先順位として、もっとも適切なのはどれ？",
       "choices": [
         { "key": "A", "text": "リサイクル → リユース → リデュース" },
@@ -1311,6 +1385,21 @@
   let sceneQuizPins = loadStorage(STORAGE_QUIZ_KEY, defaultSceneQuizPins);
 
   const solvedQuizIds = new Set();
+  const genreStats = Object.fromEntries(
+    Object.keys(GENRES).map((id) => [id, { attempts: 0, correct: 0 }])
+  );
+  let isGameFinished = false;
+
+  // クイズが存在するシーンからランダムにスタート地点を選ぶ
+  function pickRandomStartScene() {
+    const candidates = Object.keys(scenesData).filter(
+      (sceneId) => Array.isArray(sceneQuizPins[sceneId]) && sceneQuizPins[sceneId].length > 0
+    );
+    const pool = candidates.length > 0 ? candidates : Object.keys(scenesData);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  const randomFirstScene = pickRandomStartScene();
 
   let isEditMode = false;
   let selectedTarget = null;
@@ -1324,16 +1413,133 @@
 
   const progressBadge = document.getElementById('progressBadge');
 
+  function updateProgressBadge() {
+    const summary = Object.entries(GENRES).map(([id, g]) => {
+      const c = Math.min(genreStats[id].correct, TARGET_PER_GENRE);
+      const mark = c >= TARGET_PER_GENRE ? '✓' : '';
+      return `${g.name.replace('区分', '')}:${c}/${TARGET_PER_GENRE}${mark}`;
+    });
+    const statusText = isGameFinished ? '（達成・終了）' : `（各区分${TARGET_PER_GENRE}問で終了）`;
+    progressBadge.innerHTML =
+      `脱炭素クイズ正解: ${solvedQuizIds.size} 問 ${statusText}<br>` +
+      `<span style="font-size:11px;color:#cbd5e1;font-weight:500;">${summary.join(' / ')}</span>`;
+  }
+
+  function computeResultSummary() {
+    const rows = Object.entries(GENRES).map(([id, g]) => {
+      const s = genreStats[id];
+      const rate = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+      return { id, name: g.name, attempts: s.attempts, correct: s.correct, rate };
+    });
+
+    const minRate = Math.min(...rows.map((r) => r.rate));
+    const weakGenres = minRate < 100 ? rows.filter((r) => r.rate === minRate) : [];
+    return { rows, weakGenres, minRate };
+  }
+
+  function showResultModal() {
+    const { rows, weakGenres } = computeResultSummary();
+
+    let backdrop = document.getElementById('resultModalBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'resultModalBackdrop';
+      backdrop.className = 'quiz-modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="quiz-modal" style="max-width:600px;">
+          <div class="quiz-modal-header">
+            <span class="quiz-category">体験終了｜結果・正答率レポート</span>
+            <button id="resultCloseBtn" class="quiz-close-btn" aria-label="閉じる">×</button>
+          </div>
+          <div id="resultModalBody" class="quiz-modal-body"></div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+      backdrop.querySelector('#resultCloseBtn').addEventListener('click', () => {
+        backdrop.classList.remove('open');
+      });
+    }
+
+    const weakHtml =
+      weakGenres.length > 0
+        ? `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.18);border-left:4px solid #ef4444;font-size:13.5px;line-height:1.6;">
+             <strong style="color:#fca5a5;">苦手な分野：</strong>
+             ${weakGenres.map((w) => `${w.name}（正答率 ${w.rate}%）`).join('、')}
+           </div>`
+        : `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(16,185,129,0.2);border-left:4px solid #10b981;font-size:13.5px;">
+             <strong style="color:#6ee7b7;">全区分100%クリア！</strong> 苦手な分野はありません。
+           </div>`;
+
+    const tableRows = rows
+      .map(
+        (r) => `
+        <tr>
+          <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.1);">${r.name}</td>
+          <td style="padding:8px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1);">${r.correct} / ${r.attempts}</td>
+          <td style="padding:8px 6px;text-align:right;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.1);color:${r.rate < 60 ? '#f87171' : r.rate === 100 ? '#34d399' : '#facc15'};">${r.rate}%</td>
+        </tr>`
+      )
+      .join('');
+
+    backdrop.querySelector('#resultModalBody').innerHTML = `
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px;">
+        各区分で${TARGET_PER_GENRE}問ずつ正解しました！お疲れさまでした。
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="color:#94a3b8;font-size:12px;">
+            <th style="text-align:left;padding:6px;">区分</th>
+            <th style="text-align:center;padding:6px;">正解 / 解答数</th>
+            <th style="text-align:right;padding:6px;">正答率</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      ${weakHtml}
+      <div style="margin-top:16px;text-align:right;">
+        <button type="button" class="btn btn-save visible" onclick="location.reload()">もう一度最初から体験する</button>
+      </div>
+    `;
+
+    closeQuizModal();
+    backdrop.classList.add('open');
+  }
+
   function syncSolvedQuizVisibility() {
     document.querySelectorAll('.quiz-hotspot:not(.ghost)').forEach((el) => {
       const qid = el.dataset.quizId;
       el.classList.toggle('solved', solvedQuizIds.has(qid));
     });
 
-    const totalKinds = Object.keys(quizzesData).length;
-    progressBadge.textContent = `脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`;
+    updateProgressBadge();
     if (window.webxrBridge && typeof window.webxrBridge.rebuildHotspots === 'function') {
       window.webxrBridge.rebuildHotspots();
+    }
+  }
+
+  function recordQuizAnswer(quizId, isCorrect) {
+    const gId = QUIZ_GENRE_MAP[quizId];
+    if (!gId || !genreStats[gId]) return;
+
+    genreStats[gId].attempts += 1;
+    if (isCorrect && !solvedQuizIds.has(quizId)) {
+      genreStats[gId].correct += 1;
+      solvedQuizIds.add(quizId);
+    }
+
+    syncSolvedQuizVisibility();
+
+    const allCleared = Object.keys(GENRES).every(
+      (id) => genreStats[id].correct >= TARGET_PER_GENRE
+    );
+    if (allCleared && !isGameFinished) {
+      isGameFinished = true;
+      setTimeout(() => {
+        showResultModal();
+        if (window.webxrBridge && typeof window.webxrBridge.openVrResult === 'function') {
+          window.webxrBridge.openVrResult();
+        }
+      }, 650);
     }
   }
 
@@ -1371,9 +1577,6 @@
           btn.classList.add('correct');
           quizVerdictEl.textContent = `正解！（${quiz.correct}）`;
           quizVerdictEl.className = 'quiz-verdict ok';
-
-          solvedQuizIds.add(quizId);
-          syncSolvedQuizVisibility();
         } else {
           btn.classList.add('wrong');
           allBtns.forEach((b) => {
@@ -1387,6 +1590,7 @@
 
         quizExplanationTextEl.textContent = quiz.explanation;
         quizExplanationEl.classList.add('visible');
+        recordQuizAnswer(quizId, isCorrect);
       });
       quizChoicesEl.appendChild(btn);
     });
@@ -1560,7 +1764,7 @@
 
   const viewer = pannellum.viewer('panorama', {
     "default": {
-      "firstScene": "scene1030",
+      "firstScene": randomFirstScene,
       "autoLoad": true,
       "sceneFadeDuration": 700,
       "showControls": true,
@@ -1570,6 +1774,9 @@
   });
 
   const sceneBadge = document.getElementById('sceneBadge');
+  const firstTitle = (scenesData[randomFirstScene] && scenesData[randomFirstScene].title) || randomFirstScene;
+  sceneBadge.textContent = `シーン: ${firstTitle}（ランダム開始）`;
+  updateProgressBadge();
 
   viewer.on('scenechange', (sceneId) => {
     const title = (scenesData[sceneId] && scenesData[sceneId].title) || sceneId;
@@ -1839,7 +2046,6 @@
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
   scene.add(camera);
 
-  // 360°天球（内側から見たときの左右反転を防ぐため scale.x = -1、回転は 0 でPannellum正面と一致）
   const skyGeo = new THREE.SphereGeometry(40, 64, 40);
   const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
@@ -1847,37 +2053,39 @@
   skyMesh.rotation.y = 0;
   scene.add(skyMesh);
 
-  // ホットスポット（移動矢印・クイズピン）グループ
   const hotspotGroup = new THREE.Group();
   scene.add(hotspotGroup);
 
-  // VR内HUD（現在シーン・正解数）
   const hudCanvas = document.createElement('canvas');
-  hudCanvas.width = 640;
-  hudCanvas.height = 140;
+  hudCanvas.width = 760;
+  hudCanvas.height = 150;
   const hudCtx = hudCanvas.getContext('2d');
   const hudTex = new THREE.CanvasTexture(hudCanvas);
   hudTex.colorSpace = THREE.SRGBColorSpace;
   const hudMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.8, 0.62),
+    new THREE.PlaneGeometry(3.2, 0.64),
     new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false })
   );
   hudMesh.position.set(0, 1.35, -3.2);
   camera.add(hudMesh);
 
-  // VR内クイズパネルグループ（問題・選択肢・解説・閉じるボタン）
   const quizPanelGroup = new THREE.Group();
   quizPanelGroup.visible = false;
   scene.add(quizPanelGroup);
 
+  const resultPanelGroup = new THREE.Group();
+  resultPanelGroup.visible = false;
+  scene.add(resultPanelGroup);
+
   const interactables = [];
   let activeVrQuizId = null;
   let activeVrQuizResult = null;
+  let isVrResultOpen = false;
 
   function drawHudCanvas() {
     const sc = scenesData[currentXrSceneId];
     const title = (sc && sc.title) || currentXrSceneId;
-    const totalKinds = Object.keys(quizzesData).length;
+    const clearedGenres = Object.values(genreStats).filter((s) => s.correct >= TARGET_PER_GENRE).length;
 
     hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
     hudCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
@@ -1893,8 +2101,12 @@
     hudCtx.fillText(`シーン: ${title}`, 30, 56);
 
     hudCtx.fillStyle = '#6ee7b7';
-    hudCtx.font = 'bold 26px sans-serif';
-    hudCtx.fillText(`脱炭素クイズ正解: ${solvedQuizIds.size} / ${totalKinds} 問`, 30, 104);
+    hudCtx.font = 'bold 25px sans-serif';
+    hudCtx.fillText(
+      `正解: ${solvedQuizIds.size}問 ｜ 区分達成: ${clearedGenres} / ${Object.keys(GENRES).length}`,
+      30,
+      108
+    );
 
     hudTex.needsUpdate = true;
   }
@@ -1935,7 +2147,6 @@
     return tex;
   }
 
-  // PCと同じシェブロン矢印（^）＋ラベルのテクスチャ
   function createMoveArrowTexture(labelText) {
     return createTextTexture(320, 260, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
@@ -1976,7 +2187,6 @@
     });
   }
 
-  // PCと同じ「？」丸バッジ＋タグのテクスチャ
   function createQuizPinTexture(tagText) {
     return createTextTexture(320, 220, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
@@ -2030,17 +2240,21 @@
     });
   }
 
+  function clearInteractablesByFlag(flagName) {
+    for (let i = interactables.length - 1; i >= 0; i--) {
+      if (interactables[i].userData && interactables[i].userData[flagName]) {
+        interactables.splice(i, 1);
+      }
+    }
+  }
+
   function renderVrQuizPanel() {
     while (quizPanelGroup.children.length > 0) {
       quizPanelGroup.remove(quizPanelGroup.children[0]);
     }
-    for (let i = interactables.length - 1; i >= 0; i--) {
-      if (interactables[i].userData && interactables[i].userData.fromQuizPanel) {
-        interactables.splice(i, 1);
-      }
-    }
+    clearInteractablesByFlag('fromQuizPanel');
 
-    if (!activeVrQuizId || !quizzesData[activeVrQuizId]) {
+    if (!activeVrQuizId || !quizzesData[activeVrQuizId] || isVrResultOpen) {
       quizPanelGroup.visible = false;
       return;
     }
@@ -2165,8 +2379,127 @@
     });
   }
 
+  function renderVrResultPanel() {
+    while (resultPanelGroup.children.length > 0) {
+      resultPanelGroup.remove(resultPanelGroup.children[0]);
+    }
+    clearInteractablesByFlag('fromResultPanel');
+
+    if (!isVrResultOpen) {
+      resultPanelGroup.visible = false;
+      return;
+    }
+
+    const { rows, weakGenres } = computeResultSummary();
+    resultPanelGroup.visible = true;
+
+    const forward = new THREE.Vector3(0, 0, -2.5);
+    camera.localToWorld(forward);
+    resultPanelGroup.position.copy(forward);
+    resultPanelGroup.lookAt(camera.position);
+
+    const panelTex = createTextTexture(1080, 780, (ctx, w, h) => {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.97)';
+      ctx.beginPath();
+      ctx.roundRect(12, 12, w - 24, h - 24, 28);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('体験終了｜区分別 正答率レポート', 44, 66);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`各区分 ${TARGET_PER_GENRE} 問正解を達成しました！`, 44, 108);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('区分名', 48, 162);
+      ctx.fillText('正解 / 解答数', 640, 162);
+      ctx.fillText('正答率', 895, 162);
+
+      rows.forEach((r, idx) => {
+        const y = 215 + idx * 62;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(44, y + 22);
+        ctx.lineTo(w - 44, y + 22);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(r.name, 48, y);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${r.correct} / ${r.attempts}`, 685, y);
+
+        ctx.fillStyle = r.rate < 60 ? '#f87171' : r.rate === 100 ? '#34d399' : '#facc15';
+        ctx.fillText(`${r.rate}%`, 900, y);
+      });
+
+      const boxY = 600;
+      if (weakGenres.length > 0) {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+        ctx.beginPath();
+        ctx.roundRect(44, boxY, w - 88, 92, 16);
+        ctx.fill();
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = 'bold 24px sans-serif';
+        const weakText = `苦手な分野：${weakGenres.map((g) => `${g.name}（${g.rate}%）`).join('、')}`;
+        wrapText(ctx, weakText, 64, boxY + 38, w - 128, 32, 2);
+      } else {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(44, boxY, w - 88, 80, 16);
+        ctx.fill();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('全区分100%クリア！苦手な分野はありません。', 64, boxY + 48);
+      }
+    });
+
+    const panelMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.7, 1.95),
+      new THREE.MeshBasicMaterial({ map: panelTex, transparent: true })
+    );
+    panelMesh.position.z = -0.01;
+    resultPanelGroup.add(panelMesh);
+
+    const retryTex = createTextTexture(340, 84, (ctx, w, h) => {
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(4, 4, w - 8, h - 8, 16);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('もう一度体験する', w / 2, h / 2 + 2);
+    });
+    const retryMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.23),
+      new THREE.MeshBasicMaterial({ map: retryTex, transparent: true })
+    );
+    retryMesh.position.set(0, -0.82, 0.01);
+    retryMesh.userData = { type: 'vrResultRetry', fromResultPanel: true };
+    resultPanelGroup.add(retryMesh);
+    interactables.push(retryMesh);
+  }
+
+  function openVrResult() {
+    activeVrQuizId = null;
+    activeVrQuizResult = null;
+    isVrResultOpen = true;
+    renderVrQuizPanel();
+    renderVrResultPanel();
+  }
+
   function openVrQuiz(quizId) {
-    if (!quizzesData[quizId]) return;
+    if (!quizzesData[quizId] || isVrResultOpen) return;
     activeVrQuizId = quizId;
     activeVrQuizResult = null;
     renderVrQuizPanel();
@@ -2178,7 +2511,6 @@
     renderVrQuizPanel();
   }
 
-  // 逆方向に90度回転させた座標変換（符号反転）
   function pitchYawToVector3(pitchDeg, yawDeg, radius = 12) {
     const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
     const yawRad = THREE.MathUtils.degToRad(yawDeg);
@@ -2191,7 +2523,7 @@
   }
 
   const textureLoader = new THREE.TextureLoader();
-  let currentXrSceneId = 'scene1030';
+  let currentXrSceneId = randomFirstScene;
   let currentSession = null;
 
   function clearHotspotGroup() {
@@ -2199,7 +2531,8 @@
       hotspotGroup.remove(hotspotGroup.children[0]);
     }
     for (let i = interactables.length - 1; i >= 0; i--) {
-      if (!interactables[i].userData || !interactables[i].userData.fromQuizPanel) {
+      const ud = interactables[i].userData;
+      if (!ud || (!ud.fromQuizPanel && !ud.fromResultPanel)) {
         interactables.splice(i, 1);
       }
     }
@@ -2212,7 +2545,6 @@
     const sc = scenesData[currentXrSceneId];
     if (!sc) return;
 
-    // 移動アイコン（PCと同じシェブロン矢印＋ラベルの2D板）
     (sc.hotSpots || []).forEach((hs) => {
       const arrowTex = createMoveArrowTexture(hs.label || '移動');
       const arrowMesh = new THREE.Mesh(
@@ -2225,7 +2557,6 @@
       interactables.push(arrowMesh);
     });
 
-    // クイズピン（PCと同じ緑の「？」バッジ＋タグの2D板）
     (sceneQuizPins[currentXrSceneId] || []).forEach((qz) => {
       if (solvedQuizIds.has(qz.quizId)) return;
 
@@ -2239,6 +2570,10 @@
       hotspotGroup.add(pinMesh);
       interactables.push(pinMesh);
     });
+
+    if (isVrResultOpen) {
+      renderVrResultPanel();
+    }
   }
 
   function loadPanoramaTexture(sceneId) {
@@ -2266,6 +2601,13 @@
     if (!hitObject || !hitObject.userData) return;
     const data = hitObject.userData;
 
+    if (data.type === 'vrResultRetry') {
+      location.reload();
+      return;
+    }
+
+    if (isVrResultOpen) return;
+
     if (data.type === 'move' && data.targetSceneId) {
       viewer.loadScene(data.targetSceneId, 'same', 'same');
     } else if (data.type === 'quiz' && data.quizId) {
@@ -2280,10 +2622,7 @@
         selectedKey: data.choiceKey,
         isCorrect
       };
-      if (isCorrect) {
-        solvedQuizIds.add(data.quizId);
-        syncSolvedQuizVisibility();
-      }
+      recordQuizAnswer(data.quizId, isCorrect);
       renderVrQuizPanel();
     }
   }
@@ -2359,6 +2698,8 @@
       session.addEventListener('end', () => {
         currentSession = null;
         closeVrQuiz();
+        isVrResultOpen = false;
+        renderVrResultPanel();
         document.body.classList.remove('webxr-presenting');
         if (document.getElementById('webxrModeBtn').classList.contains('active')) {
           document.getElementById('pcModeBtn').click();
@@ -2385,6 +2726,8 @@
   async function exitWebXR() {
     renderer.setAnimationLoop(null);
     closeVrQuiz();
+    isVrResultOpen = false;
+    renderVrResultPanel();
     document.body.classList.remove('webxr-presenting');
     if (currentSession) {
       try {
@@ -2398,7 +2741,8 @@
     enterWebXR,
     exitWebXR,
     onSceneChange: loadPanoramaTexture,
-    rebuildHotspots
+    rebuildHotspots,
+    openVrResult
   };
 
   window.addEventListener('resize', () => {
