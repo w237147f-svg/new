@@ -412,7 +412,7 @@
     }
 
     /* ==========================================
-       クイズモーダル・結果モーダル
+       クイズモーダル・結果モーダル・用語解説
        ========================================== */
     .quiz-modal-backdrop {
       position: fixed;
@@ -483,6 +483,52 @@
       font-weight: 700;
       line-height: 1.55;
       margin-bottom: 16px;
+    }
+
+    /* 用語解説トリガー */
+    .glossary-term {
+      color: #38bdf8;
+      font-weight: 700;
+      border-bottom: 1.5px dashed #38bdf8;
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+    .glossary-term:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* PC用・用語解説ボックス */
+    .glossary-box {
+      margin: -6px 0 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border-left: 4px solid #38bdf8;
+      color: #e0f2fe;
+      font-size: 13px;
+      line-height: 1.55;
+      display: none;
+    }
+    .glossary-box.open {
+      display: block;
+    }
+    .glossary-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+    .glossary-close-btn {
+      background: transparent;
+      border: none;
+      color: #bae6fd;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
     }
 
     .quiz-choices {
@@ -592,6 +638,13 @@
     </div>
     <div class="quiz-modal-body">
       <div id="quizQuestion" class="quiz-question"></div>
+      <div id="quizGlossaryBox" class="glossary-box" role="note">
+        <div class="glossary-box-header">
+          <span id="quizGlossaryTitle">用語解説</span>
+          <button id="quizGlossaryClose" type="button" class="glossary-close-btn" aria-label="閉じる">×</button>
+        </div>
+        <div id="quizGlossaryDesc"></div>
+      </div>
       <div id="quizChoices" class="quiz-choices"></div>
       <div id="quizExplanation" class="quiz-explanation">
         <div id="quizVerdict" class="quiz-verdict"></div>
@@ -676,6 +729,81 @@
     q1074_arch_corridor_plaza: "g6"
   };
 
+  // ==========================================
+  // 専門用語の解説辞書（問題文・選択肢に出てきた語を自動でタップ可能に）
+  // ==========================================
+  const GLOSSARY = {
+    "待機電力": "使っていないときでも、コンセントにつながっているだけで少しずつ消費される電気のこと。",
+    "突入電流": "スイッチを入れた瞬間に、機器へ一瞬だけ大きく流れる電気のこと。",
+    "回生ブレーキ": "減速やブレーキの勢いを電気に変えて、バッテリーにためて再利用するしくみ。",
+    "リバウンド効果": "省エネで電気代が安くなった安心感から、かえって使う時間や量を増やしてしまう現象。",
+    "LCA": "ライフサイクルアセスメントの略。作る・運ぶ・使う・捨てるまでの一生分のCO2や環境負担を比べる考え方。",
+    "HV": "ハイブリッド車のこと。ガソリンエンジンと電気モーターの両方を使って走る車。",
+    "EV": "電気自動車のこと。ガソリンを使わず、電気だけで走る車。",
+    "ゾーニング": "使う部屋や時間帯だけを区切って、必要な場所だけ冷暖房・照明を動かすこと。",
+    "風除室": "建物の出入口にある2重ドアの小部屋。外の暑い・寒い空気が一気に室内に入るのを防ぐ。",
+    "断熱改修": "建物を取り壊さずに、窓や壁の断熱性能を高めて熱が逃げにくくするリフォームのこと。",
+    "再エネ": "再生可能エネルギー（太陽光・風力・水力など）の略。CO2を出しにくい電気のこと。",
+    "パークアンドライド": "駅や駐車場まで車で行き、混みやすい街中は電車やバスに乗りかえる移動方法。",
+    "タスク・アンビエント照明": "部屋全体を少し暗めにして、作業する手元だけをライトで明るく照らす照明の考え方。",
+    "保水性舗装": "水を内部にため込める地面の舗装。水が蒸発するときの涼しさで夏の熱を抑える。",
+    "禁忌品": "リサイクルのラインに入れてはいけない異物（汚れがひどいものや別の素材など）。",
+    "蒸散作用": "植物が葉の小さな穴から水分を出し、その気化熱でまわりの温度を下げるはたらき。",
+    "損益分岐点": "ここでは、作るのにかかったCO2の分を取り返せる回数（何回使えばエコになるかの境目）。",
+    "コベネフィット": "脱炭素の行動をしながら、節約・健康・快適さなど別の良いことも一緒に得られること。",
+    "3R": "リデュース（減らす）・リユース（くり返し使う）・リサイクル（資源として作り直す）の3つの頭文字。"
+  };
+
+  const GLOSSARY_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+
+  function findGlossaryTerms(text) {
+    if (!text) return [];
+    return GLOSSARY_KEYS.filter((term) => text.includes(term));
+  }
+
+  function renderTextWithGlossary(containerEl, text) {
+    containerEl.innerHTML = '';
+    if (!text) return;
+
+    const escapedKeys = GLOSSARY_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const regex = new RegExp(`(${escapedKeys.join('|')})`, 'g');
+    const parts = text.split(regex);
+
+    parts.forEach((part) => {
+      if (GLOSSARY[part]) {
+        const span = document.createElement('span');
+        span.className = 'glossary-term';
+        span.textContent = part;
+        span.title = 'タップして用語解説を表示';
+        span.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showGlossaryBox(part);
+        });
+        containerEl.appendChild(span);
+      } else if (part) {
+        containerEl.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  const quizGlossaryBox = document.getElementById('quizGlossaryBox');
+  const quizGlossaryTitle = document.getElementById('quizGlossaryTitle');
+  const quizGlossaryDesc = document.getElementById('quizGlossaryDesc');
+  const quizGlossaryClose = document.getElementById('quizGlossaryClose');
+
+  function showGlossaryBox(term) {
+    if (!GLOSSARY[term]) return;
+    quizGlossaryTitle.textContent = `用語解説：${term}`;
+    quizGlossaryDesc.textContent = GLOSSARY[term];
+    quizGlossaryBox.classList.add('open');
+  }
+
+  function hideGlossaryBox() {
+    quizGlossaryBox.classList.remove('open');
+  }
+
+  quizGlossaryClose.addEventListener('click', hideGlossaryBox);
+
   // VRシーン連動・正解A/B/C均等配分・小学生向けやさしい解説＆用語メモ付き（全53問）
   const quizzesData = {
     "water": {
@@ -720,7 +848,7 @@
         { "key": "C", "text": "パネル保護のため、白いスクリーンセーバーを表示し続ける" }
       ],
       "correct": "B",
-      "explanation": "画面に動く絵を出しておくだけでは、あまり節電にならないよ。録画予約や更新がないなら、使わないときは切るのが基本。（※待機電力＝使っていないときでも、コンセントにつながっているだけで出る電気）"
+      "explanation": "画面に動く絵を出しておくだけでは、あまり節電にならないよ。録画予約や更新がないなら、使わないときは切るのが基本。"
     },
     "trash": {
       "category": "デコ活クイズ｜資源循環・分別区分",
@@ -775,7 +903,7 @@
         { "key": "C", "text": "LEDは消費電力が小さいため、昼間も全灯のままにする" }
       ],
       "correct": "A",
-      "explanation": "「つけたり消したりすると損」は昔の思いこみになりやすいよ。明るい場所や使わない場所は消そう。（※突入電流＝スイッチを入れた瞬間に一瞬だけ流れる電気のこと）"
+      "explanation": "「つけたり消したりすると損」は昔の思いこみになりやすいよ。明るい場所や使わない場所は消そう。"
     },
     "atrium_hvac": {
       "category": "デコ活クイズ｜建物設備・温熱照明区分",
@@ -830,7 +958,7 @@
         { "key": "C", "text": "平均乗車人数が少ない路線では、1人あたり排出がHV/EVの単独乗車と逆転しうるから" }
       ],
       "correct": "C",
-      "explanation": "バスのCO2を乗っている人数でわると、ガラガラのときは1人あたりの量が高くなることがあるよ。（※HV＝ガソリンと電気をまぜて走る車、EV＝電気だけで走る車）"
+      "explanation": "バスのCO2を乗っている人数でわると、ガラガラのときは1人あたりの量が高くなることがあるよ。"
     },
     "info_sharing": {
       "category": "デコ活クイズ｜施設管理・制度・共有区分",
@@ -874,7 +1002,7 @@
         { "key": "C", "text": "ニュートラルに入れて、惰性だけで長く走る" }
       ],
       "correct": "A",
-      "explanation": "手前からアクセルをはなすと、ムダな燃料を使わずに止まれるしくみが働くよ。（※回生ブレーキ＝ブレーキをかけるときの勢いを電気にもどしてためるしくみ）"
+      "explanation": "手前からアクセルをはなすと、ムダな燃料を使わずに止まれるしくみが働くよ。"
     },
     "q1033_piloti_shade": {
       "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
@@ -907,7 +1035,7 @@
         { "key": "C", "text": "撤去した旧器具をリサイクル業者へ引き渡すこと" }
       ],
       "correct": "A",
-      "explanation": "省エネで安くなったからといって使いすぎてしまうと、せっかくの減り分が消えてしまうよ。（※リバウンド効果＝省エネで電気代が安くなった安心感から、かえって使いすぎてしまうこと）"
+      "explanation": "省エネで安くなったからといって使いすぎてしまうと、せっかくの減り分が消えてしまうよ。"
     },
     "q1036_loop_road": {
       "category": "デコ活クイズ｜移動・交通区分",
@@ -940,7 +1068,7 @@
         { "key": "C", "text": "PETボトルは輸送時にCO2を出さない" }
       ],
       "correct": "A",
-      "explanation": "作るのに力がかかっても、何十回も使えば1回あたりのCO2はぐっと小さくなるよ。（※LCA＝作る・運ぶ・使う・捨てるまで、一生分のCO2の量）"
+      "explanation": "作るのに力がかかっても、何十回も使えば1回あたりのCO2はぐっと小さくなるよ。"
     },
     "q1040_colonade_walk": {
       "category": "デコ活クイズ｜建物設備・温熱照明区分",
@@ -1017,7 +1145,7 @@
         { "key": "C", "text": "持っていれば、使う回数に関係なくエコになる" }
       ],
       "correct": "B",
-      "explanation": "しっかりしたバッグほど作るのにエネルギーがかかるよ。たくさん買い集めず、1つを長く使おう。（※LCA＝一生分のCO2の量）"
+      "explanation": "しっかりしたバッグほど作るのにエネルギーがかかるよ。たくさん買い集めず、1つを長く使おう。"
     },
     "q1047_eaves_walkway": {
       "category": "デコ活クイズ｜屋外環境・暑さ対策区分",
@@ -1116,7 +1244,7 @@
         { "key": "C", "text": "全室の扉を開けると、電力が半分になるから" }
       ],
       "correct": "B",
-      "explanation": "誰もいない部屋まで冷やしたりあたためたりしないことで、ムダな電気を止められるよ。（※ゾーニング＝使う部屋や時間だけを分けること）"
+      "explanation": "誰もいない部屋まで冷やしたりあたためたりしないことで、ムダな電気を止められるよ。"
     },
     "q1066_glass_skybridge": {
       "category": "デコ活クイズ｜建物設備・温熱照明区分",
@@ -1160,7 +1288,7 @@
         { "key": "C", "text": "渋滞しやすい区間を鉄道に逃がせるから" }
       ],
       "correct": "C",
-      "explanation": "渋滞で車がノロノロ走ると燃費がわるくなるよ。混む場所だけ電車に乗りかえると減らせる。（※パークアンドライド＝駅まで車、混む街中は電車などに乗りかえること）"
+      "explanation": "渋滞で車がノロノロ走ると燃費がわるくなるよ。混む場所だけ電車に乗りかえると減らせる。"
     },
     "q1070_pond_and_trees": {
       "category": "デコ活クイズ｜資源循環・分別区分",
@@ -1390,7 +1518,6 @@
   );
   let isGameFinished = false;
 
-  // クイズが存在するシーンからランダムにスタート地点を選ぶ
   function pickRandomStartScene() {
     const candidates = Object.keys(scenesData).filter(
       (sceneId) => Array.isArray(sceneQuizPins[sceneId]) && sceneQuizPins[sceneId].length > 0
@@ -1557,7 +1684,8 @@
     if (!quiz) return;
 
     quizCategoryEl.textContent = quiz.category;
-    quizQuestionEl.textContent = quiz.question;
+    hideGlossaryBox();
+    renderTextWithGlossary(quizQuestionEl, quiz.question);
     quizChoicesEl.innerHTML = '';
     quizExplanationEl.classList.remove('visible');
     quizVerdictEl.textContent = '';
@@ -1567,7 +1695,14 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'quiz-choice-btn';
-      btn.textContent = `${choice.key}：${choice.text}`;
+      btn.dataset.choiceKey = choice.key;
+
+      const prefix = document.createTextNode(`${choice.key}：`);
+      const textWrap = document.createElement('span');
+      renderTextWithGlossary(textWrap, choice.text);
+      btn.appendChild(prefix);
+      btn.appendChild(textWrap);
+
       btn.addEventListener('click', () => {
         const allBtns = quizChoicesEl.querySelectorAll('.quiz-choice-btn');
         allBtns.forEach((b) => { b.disabled = true; });
@@ -1580,7 +1715,7 @@
         } else {
           btn.classList.add('wrong');
           allBtns.forEach((b) => {
-            if (b.textContent.startsWith(`${quiz.correct}：`)) {
+            if (b.dataset.choiceKey === quiz.correct) {
               b.classList.add('correct');
             }
           });
@@ -1599,6 +1734,7 @@
   }
 
   function closeQuizModal() {
+    hideGlossaryBox();
     quizBackdrop.classList.remove('open');
   }
 
@@ -2080,6 +2216,7 @@
   const interactables = [];
   let activeVrQuizId = null;
   let activeVrQuizResult = null;
+  let activeVrGlossaryTerm = null;
   let isVrResultOpen = false;
 
   function drawHudCanvas() {
@@ -2333,6 +2470,43 @@
     interactables.push(closeMesh);
 
     const answered = Boolean(activeVrQuizResult);
+
+    // 問題文＋選択肢に含まれる専門用語を抽出（最大3つ）
+    const allQuizText = quiz.question + ' ' + quiz.choices.map((c) => c.text).join(' ');
+    const terms = findGlossaryTerms(allQuizText).slice(0, 3);
+
+    terms.forEach((term, idx) => {
+      const isOpen = activeVrGlossaryTerm === term;
+      const termTex = createTextTexture(260, 56, (ctx, w, h) => {
+        ctx.fillStyle = isOpen ? '#0284c7' : 'rgba(56, 189, 248, 0.24)';
+        ctx.beginPath();
+        ctx.roundRect(2, 2, w - 4, h - 4, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`? ${term}`, w / 2, h / 2 + 1);
+      });
+
+      const termMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.62, 0.13),
+        new THREE.MeshBasicMaterial({ map: termTex, transparent: true })
+      );
+      termMesh.position.set(-0.82 + idx * 0.66, 0.50, 0.015);
+      termMesh.userData = {
+        type: 'vrGlossaryToggle',
+        term,
+        fromQuizPanel: true
+      };
+      quizPanelGroup.add(termMesh);
+      interactables.push(termMesh);
+    });
+
     quiz.choices.forEach((choice, idx) => {
       const isThisCorrect = choice.key === quiz.correct;
       let fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -2366,7 +2540,7 @@
         new THREE.PlaneGeometry(2.35, 0.245),
         new THREE.MeshBasicMaterial({ map: btnTex, transparent: true })
       );
-      btnMesh.position.set(0, 0.32 - idx * 0.28, 0.01);
+      btnMesh.position.set(0, 0.28 - idx * 0.28, 0.01);
       btnMesh.userData = {
         type: 'vrQuizAnswer',
         quizId: activeVrQuizId,
@@ -2377,6 +2551,39 @@
       quizPanelGroup.add(btnMesh);
       interactables.push(btnMesh);
     });
+
+    // 選択された用語の解説カードをパネル手前に表示
+    if (activeVrGlossaryTerm && GLOSSARY[activeVrGlossaryTerm]) {
+      const gTex = createTextTexture(880, 190, (ctx, w, h) => {
+        ctx.fillStyle = 'rgba(12, 74, 110, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(6, 6, w - 12, h - 12, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(`用語解説：${activeVrGlossaryTerm}`, 30, 46);
+
+        ctx.fillStyle = '#f0f9ff';
+        ctx.font = '22px sans-serif';
+        wrapText(ctx, GLOSSARY[activeVrGlossaryTerm], 30, 88, w - 60, 32, 3);
+      });
+
+      const gMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 0.48),
+        new THREE.MeshBasicMaterial({ map: gTex, transparent: true })
+      );
+      gMesh.position.set(0, -0.58, 0.025);
+      gMesh.userData = {
+        type: 'vrGlossaryClose',
+        fromQuizPanel: true
+      };
+      quizPanelGroup.add(gMesh);
+      interactables.push(gMesh);
+    }
   }
 
   function renderVrResultPanel() {
@@ -2493,6 +2700,7 @@
   function openVrResult() {
     activeVrQuizId = null;
     activeVrQuizResult = null;
+    activeVrGlossaryTerm = null;
     isVrResultOpen = true;
     renderVrQuizPanel();
     renderVrResultPanel();
@@ -2502,12 +2710,14 @@
     if (!quizzesData[quizId] || isVrResultOpen) return;
     activeVrQuizId = quizId;
     activeVrQuizResult = null;
+    activeVrGlossaryTerm = null;
     renderVrQuizPanel();
   }
 
   function closeVrQuiz() {
     activeVrQuizId = null;
     activeVrQuizResult = null;
+    activeVrGlossaryTerm = null;
     renderVrQuizPanel();
   }
 
@@ -2614,6 +2824,12 @@
       openVrQuiz(data.quizId);
     } else if (data.type === 'vrQuizClose') {
       closeVrQuiz();
+    } else if (data.type === 'vrGlossaryToggle') {
+      activeVrGlossaryTerm = (activeVrGlossaryTerm === data.term) ? null : data.term;
+      renderVrQuizPanel();
+    } else if (data.type === 'vrGlossaryClose') {
+      activeVrGlossaryTerm = null;
+      renderVrQuizPanel();
     } else if (data.type === 'vrQuizAnswer' && !data.disabled) {
       const quiz = quizzesData[data.quizId];
       if (!quiz) return;
