@@ -239,6 +239,15 @@
       background: #7dd3fc;
     }
 
+    .btn-history {
+      background: #6366f1;
+      color: #fff;
+      display: inline-block;
+    }
+    .btn-history:hover {
+      background: #4f46e5;
+    }
+
     .btn-sub {
       background: rgba(255, 255, 255, 0.16);
       font-size: 12px;
@@ -510,7 +519,7 @@
     }
 
     /* ==========================================
-       クイズモーダル・結果モーダル・用語解説
+       クイズモーダル・結果モーダル・履歴・用語解説
        ========================================== */
     .quiz-modal-backdrop {
       position: fixed;
@@ -688,6 +697,46 @@
     }
     .quiz-verdict.ok { color: #34d399; }
     .quiz-verdict.ng { color: #f87171; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      text-align: left;
+      color: #f9fafb;
+    }
+
+    .history-item:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: #818cf8;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -703,7 +752,7 @@
     <ul class="start-rules">
       <li>・ 矢印（∧）をクリック／トリガーで別の場所へ移動します</li>
       <li>・ 緑の「？」ピンを選ぶと3択クイズが出題されます（専門用語はタップで解説）</li>
-      <li>・ 6つの区分それぞれ <strong>3問正解</strong> で終了し、所要時間と結果が表示されます</li>
+      <li>・ 6つの区分それぞれ <strong>3問正解</strong> で終了し、所要時間と結果が自動保存されます</li>
     </ul>
     <div class="start-actions">
       <button id="startPcBtn" type="button" class="start-btn start-btn-pc">PC表示でスタート</button>
@@ -721,6 +770,7 @@
 <!-- 右上の編集コントロールUI -->
 <div class="editor-toolbar">
   <div class="editor-buttons">
+    <button id="openHistoryBtn" type="button" class="btn btn-history">履歴</button>
     <button id="toggleEditBtn" class="btn btn-toggle">編集: OFF</button>
     <button id="saveBtn" class="btn btn-save">保存</button>
     <button id="copyConfigBtn" class="btn btn-sub" title="GitHub更新用の座標コードをコピー">設定コピー</button>
@@ -770,9 +820,30 @@
   </div>
 </div>
 
+<!-- 履歴モーダル -->
+<div id="historyModalBackdrop" class="quiz-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="quiz-modal" style="max-width:660px;">
+    <div class="quiz-modal-header">
+      <span class="quiz-category">保存された体験履歴</span>
+      <button id="historyCloseBtn" class="quiz-close-btn" aria-label="閉じる">×</button>
+    </div>
+    <div class="quiz-modal-body">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+        <span id="historyCountLabel" style="font-size:13px;color:#cbd5e1;">0件保存</span>
+        <div style="display:flex;gap:8px;">
+          <button id="exportHistoryCsvBtn" type="button" class="btn btn-copy-metrics">CSV出力</button>
+          <button id="clearHistoryBtn" type="button" class="btn btn-toggle">全履歴削除</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-  const STORAGE_SCENES_KEY = 'panorama_hotspots_v29';
-  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v29';
+  const STORAGE_SCENES_KEY = 'panorama_hotspots_v30';
+  const STORAGE_QUIZ_KEY = 'panorama_quiz_pins_v30';
+  const STORAGE_HISTORY_KEY = 'panorama_results_history_v1';
   const TARGET_PER_GENRE = 3;
 
   const GENRES = {
@@ -789,6 +860,7 @@
     tv: "g1",
     copier: "g1",
     daily_habit: "g1",
+    smart_move: "g1",
     q1076_curved_stairs_rail: "g1",
 
     water: "g2",
@@ -818,7 +890,6 @@
 
     elevator: "g4",
     stairs: "g4",
-    smart_move: "g4",
     q1030_walk_path: "g4",
     q1031_lawn_open: "g4",
     q1032_crosswalk: "g4",
@@ -853,6 +924,7 @@
   let sessionEndMs = null;
   let timerIntervalId = null;
   let glossaryTapCount = 0;
+  let lastSavedResultId = null;
 
   function startMeasurement(modeLabel) {
     if (sessionStartMs === null) {
@@ -967,7 +1039,7 @@
 
   quizGlossaryClose.addEventListener('click', hideGlossaryBox);
 
-  // VRシーン連動クイズ（全53問・今回確定した修正反映済み）
+  // VRシーン連動クイズ（全53問）
   const quizzesData = {
     "q1030_walk_path": {
       "category": "デコ活クイズ｜移動・交通区分",
@@ -1213,36 +1285,36 @@
     },
     "q1053_glass_hall_plaza": {
       "category": "デコ活クイズ｜施設管理・制度・共有区分",
-      "question": "【ガラス棟ホール・設備運用】機器の長寿命化が脱炭素に効く理由はどれ？",
+      "question": "【ガラス棟・建物出入口に面したレンガ広場／ベンチと落葉樹あり／試験期間中は屋外滞留が増える条件】施設管理・共有ルールの判断として、脱炭素と利用快適性の両立に最も妥当なのはどれ？",
       "choices": [
-        { "key": "A", "text": "古い機器ほど、常に消費電力が低いから" },
-        { "key": "B", "text": "修理をすると、自動で植林が行われるから" },
-        { "key": "C", "text": "新しく製造する際のCO2を減らせるから（極端に古い機器は性能比較も必要）" }
+        { "key": "A", "text": "屋外の騒音やゴミ散乱を防ぐため、広場のベンチを撤去して建物内の自習室へ利用者を全員誘導する" },
+        { "key": "B", "text": "出入口付近の動線と分別ルールを明示したうえで、日陰・ベンチの滞留を許容し、建物側の過剰な冷暖房・照明負荷を抑える運用にする" },
+        { "key": "C", "text": "混雑緩和のため、ガラス棟の自動ドアを常時開放して広場と室内をひとつの滞留空間として扱う" }
       ],
-      "correct": "C",
-      "explanation": "新規製造のCO2を減らせますが、極端に古い冷暖房機器などは省エネ性能との比較も大切です。"
+      "correct": "B",
+      "explanation": "室内へ全員誘導する（A）と照明・空調負荷が増えやすく、ドアを常時開放する（C）と熱損失が大きくなります。動線・分別ルールを整えつつ屋外の滞留空間を活かすBが妥当です。"
     },
     "q1054_round_building_path": {
       "category": "デコ活クイズ｜移動・交通区分",
-      "question": "【植栽沿いの小径・同距離移動】1人あたりのCO2が最も少なくなりやすいのはどれ？",
+      "question": "【砂利敷きで生垣と芝生に囲まれた構内の小径／徒歩移動のみ（車・自転車なし）／大雨の後で一部に水たまり・ぬかるみが発生しやすい条件】歩行の安全・アクセシビリティと、敷地の環境機能（透水・蓄熱抑制・植栽保全）を両立する動線・改修判断として最も妥当なのはどれ？",
       "choices": [
-        { "key": "A", "text": "鉄道（電車）" },
-        { "key": "B", "text": "自家用車（1人乗車）" },
-        { "key": "C", "text": "短距離の航空機" }
+        { "key": "A", "text": "歩行距離を最短に保ち、雨が降ってもぬかるみを避けて通れるよう、小径を全面アスファルト舗装に切り替え、脇の玉石と芝生を排水溝へ置き換える" },
+        { "key": "B", "text": "雨水の浸透機能と景観を最大限残すため、舗装や迂回案内はいっさい設けず、水たまりがある日も利用者が芝生側や生垣際を各自で避けて歩く運用にする" },
+        { "key": "C", "text": "日常は透水性のある砂利の小径を残して蓄熱・流出を抑えつつ、雨天後や車いす・荷物移動時は排水の整った舗装園路へ誘導する案内と、必要な箇所のみ部分的な路盤補修を行う" }
       ],
-      "correct": "A",
-      "explanation": "電車は多くの人を一度に運べるため、1人あたりのCO2排出量が小さくなりやすいです。"
+      "correct": "C",
+      "explanation": "全面アスファルト化（A）は安全・歩きやすさには効きますが、透水性や蓄熱抑制の機能を大きく損ないます。一方、無対策のまま各自で避けて歩く運用（B）は、芝生の踏み荒らし（土壌の締め固めによる透水性低下）や転倒・通行困難を招きます。既存の小径の環境機能を活かしつつ、天候・利用者に応じた動線誘導と最小限の補修で補うCが最も妥当です。"
     },
     "q1055_concrete_corridor": {
       "category": "デコ活クイズ｜施設管理・制度・共有区分",
-      "question": "【複数室へつながる回廊】空調や照明の「ゾーニング」が効く理由はどれ？",
+      "question": "【半屋外回廊の両脇に広がる芝生・玉石縁取り】学内の維持管理ルールとして、脱炭素や環境保全の観点から最も妥当なのはどれ？",
       "choices": [
-        { "key": "A", "text": "全室まとめて動かす方が、起動回数が減るから" },
-        { "key": "B", "text": "使う場所・時間だけに絞って、エネルギーを供給できるから" },
-        { "key": "C", "text": "全室の扉を開け放つと、電力が半分になるから" }
+        { "key": "A", "text": "落ち葉清掃や刈り込みの手間をなくすため、芝生帯をすべて撤去してアスファルトで舗装し直す" },
+        { "key": "B", "text": "雨水の浸透や蓄熱抑制の機能を活かすため、踏み荒らし防止の動線ルールと刈り込み・堆肥化などの管理基準を定める" },
+        { "key": "C", "text": "緑地量を増やすため、通路の縁石を越えて芝生を歩行面の中央まで広げ、排水溝をふさぐ" }
       ],
       "correct": "B",
-      "explanation": "使わない部屋まで冷暖房・照明を動かさないことで、無駄なエネルギー消費を抑えられます。"
+      "explanation": "芝生帯を残すことで雨水の浸透や表面温度の上昇を抑えやすくなります。舗装化（A）や動線・排水の阻害（C）を避け、管理基準を整えるBが妥当です。"
     },
     "elevator": {
       "category": "デコ活クイズ｜移動・交通区分",
@@ -1301,14 +1373,14 @@
     },
     "seasonal_wear": {
       "category": "デコ活クイズ｜建物設備・温熱照明区分",
-      "question": "【冷暖房中の館内】服装の工夫が脱炭素につながる理由として、もっとも適切なのはどれ？",
+      "question": "【大きな窓から強い自然光が差し込む屋内ホール／昼間の晴天時】照明・空調の消費電力を抑えつつ、室内環境を適切に保つ運用判断として最も妥当なのはどれ？",
       "choices": [
-        { "key": "A", "text": "季節ごとの買い替えが増えて、資源循環が回るから" },
-        { "key": "B", "text": "機能性繊維が体温から電力を生み出すから" },
-        { "key": "C", "text": "設定温度を1℃緩めやすくなり、空調の消費電力を減らせるから" }
+        { "key": "A", "text": "日射による室温上昇を防ぐため、季節を問わず昼間は常にブラインドを全閉にし、天井照明を100%点灯して照度を均一に保つ" },
+        { "key": "B", "text": "自然光を最大限活かすため、窓際のブラインドを常に全開にして照明を全消灯し、夏に室温が上がっても空調の設定温度だけを下げて対応する" },
+        { "key": "C", "text": "季節や日射の角度に応じてブラインドで直射光（グレア・過剰な日射熱）を調整しつつ、十分な明るさが得られる窓際から優先して照明を消灯・調光する" }
       ],
       "correct": "C",
-      "explanation": "服装で体感温度を調整できれば、エアコンの設定を1℃緩めて消費電力を減らすことができます。"
+      "explanation": "常に全閉・全点灯（A）は昼光利用の機会を失い照明電力が増えます。一方、夏場まで無遮蔽のまま空調で冷やす（B）は冷房負荷が大きく膨らみます。日射制御とゾーニング消灯・調光を組み合わせるCが最も合理的です。"
     },
     "window_insulation": {
       "category": "デコ活クイズ｜建物設備・温熱照明区分",
@@ -1323,25 +1395,25 @@
     },
     "daily_habit": {
       "category": "デコ活クイズ｜室内機器・省エネ区分",
-      "question": "【作業デスク・45分離席】ノートPCの扱いとして、もっともバランスの良いのはどれ？",
+      "question": "【ホールのベンチで休憩・待ち時間中】ノートPCやタブレットを45分ほど使わないとき、電力消費を抑えつつ再開もしやすい扱いとして最もバランスの良いのはどれ？",
       "choices": [
-        { "key": "A", "text": "画面の明るさだけを最小にして、作業画面を残す" },
+        { "key": "A", "text": "画面の明るさだけを最小にして、作業画面を残したままにする" },
         { "key": "B", "text": "スリープ（または休止状態）に移行させる" },
         { "key": "C", "text": "毎回完全にシャットダウンし、戻るたびに再起動する" }
       ],
       "correct": "B",
-      "explanation": "45分程度の離席であれば、スリープにする方が電力削減と作業再開の手間のバランスが良いです。"
+      "explanation": "45分程度の空き時間であれば、スリープ（休止状態）にしておくと待機電力を大きく抑えつつ、再開時の手間や起動電力のロスも避けられます。"
     },
     "smart_move": {
-      "category": "デコ活クイズ｜移動・交通区分",
-      "question": "【キャンパス出口・3km先のバイト先へ週4移動】「バス＝常に最良」と言えない理由はどれ？",
+      "category": "デコ活クイズ｜室内機器・省エネ区分",
+      "question": "【屋内ホールの階段前／別フロアへ移動する場面】移動のついでにできる省エネ行動（コベネフィットを含む）として、最も現実的かつ効果的なのはどれ？",
       "choices": [
-        { "key": "A", "text": "路線バスは再エネ電力で走るため、乗車数が0人でも排出が増えないから" },
-        { "key": "B", "text": "HV/EVの単独乗車は、回生ブレーキにより走るほど排出が減るから" },
-        { "key": "C", "text": "乗客が少ない路線では、1人あたり排出がHV/EVと逆転しうるから" }
+        { "key": "A", "text": "移動中に見かけた空き部屋の照明が点いたままなら消灯し、人がいる部屋や共用廊下はそのままにする" },
+        { "key": "B", "text": "階段室がやや暗いため、通り過ぎる際に壁のスイッチですべての階層の照明を常時点灯に切り替える" },
+        { "key": "C", "text": "照明の消費電力を抑えるため、日中でも階段・ホールの照明をすべて手で消して移動する" }
       ],
-      "correct": "C",
-      "explanation": "バスの排出量を乗客数で割るため、乗客が極端に少ないと1人あたりの排出量が高くなる場合があります。"
+      "correct": "A",
+      "explanation": "実際に使用していない場所の照明だけを切る（A）のが無理なく効果的です。すべて常時点灯する（B）と電力が無駄になり、安全上必要な共用照明まで消す（C）と転倒などのリスクが高まります。"
     },
     "info_sharing": {
       "category": "デコ活クイズ｜施設管理・制度・共有区分",
@@ -1633,16 +1705,16 @@
     "scene1052": [ { "id": "qz_1052_construction_path", "pitch": 16.3, "yaw": 33.7, "quizId": "q1052_construction_path", "tag": "クイズ：足場と通路" } ],
     "scene1053": [ { "id": "qz_1053_glass_hall_plaza", "pitch": 9.2, "yaw": -43.7, "quizId": "q1053_glass_hall_plaza", "tag": "クイズ：ガラス棟と広場" } ],
     "scene1054": [ { "id": "qz_1054_round_building_path", "pitch": -5.5, "yaw": 36.8, "quizId": "q1054_round_building_path", "tag": "クイズ：円形棟と植栽" } ],
-    "scene1055": [ { "id": "qz_1055_concrete_corridor", "pitch": -47.6, "yaw": 91.3, "quizId": "q1055_concrete_corridor", "tag": "クイズ：回廊と分岐" } ],
+    "scene1055": [ { "id": "qz_1055_concrete_corridor", "pitch": -47.6, "yaw": 91.3, "quizId": "q1055_concrete_corridor", "tag": "クイズ：回廊と芝生" } ],
     "scene1056": [ { "id": "qz_1056_elevator", "pitch": -4.9, "yaw": 7.9, "quizId": "elevator", "tag": "クイズ：エレベーター" } ],
     "scene1057": [ { "id": "qz_1057_stairs", "pitch": -2.8, "yaw": -91.4, "quizId": "stairs", "tag": "クイズ：階段" } ],
     "scene1058": [ { "id": "qz_1058_window_sun", "pitch": 12.3, "yaw": -85.5, "quizId": "window_sun", "tag": "クイズ：窓と日差し" } ],
     "scene1059": [ { "id": "qz_1059_hall_light", "pitch": 18.9, "yaw": 163.5, "quizId": "hall_light", "tag": "クイズ：照明" } ],
     "scene1060": [ { "id": "qz_1060_atrium_hvac", "pitch": 44.6, "yaw": 74.2, "quizId": "atrium_hvac", "tag": "クイズ：吹き抜け空調" } ],
-    "scene1061": [ { "id": "qz_1061_seasonal_wear", "pitch": -0.1, "yaw": 87, "quizId": "seasonal_wear", "tag": "クイズ：季節の服装" } ],
+    "scene1061": [ { "id": "qz_1061_seasonal_wear", "pitch": -0.1, "yaw": 87, "quizId": "seasonal_wear", "tag": "クイズ：採光と照明" } ],
     "scene1062": [ { "id": "qz_1062_window_insulation", "pitch": -6, "yaw": -135, "quizId": "window_insulation", "tag": "クイズ：窓辺の断熱" } ],
     "scene1063": [ { "id": "qz_1063_daily_habit", "pitch": -10.5, "yaw": 88.4, "quizId": "daily_habit", "tag": "クイズ：省エネ習慣" } ],
-    "scene1065": [ { "id": "qz_1065_smart_move", "pitch": 2.4, "yaw": -129.4, "quizId": "smart_move", "tag": "クイズ：移動の工夫" }, { "id": "qz_1065_info_sharing", "pitch": -1.2, "yaw": -170.3, "quizId": "info_sharing", "tag": "クイズ：意識共有" } ],
+    "scene1065": [ { "id": "qz_1065_smart_move", "pitch": 2.4, "yaw": -129.4, "quizId": "smart_move", "tag": "クイズ：移動と照明" }, { "id": "qz_1065_info_sharing", "pitch": -1.2, "yaw": -170.3, "quizId": "info_sharing", "tag": "クイズ：意識共有" } ],
     "scene1066": [ { "id": "qz_1066_glass_skybridge", "pitch": 8, "yaw": -10, "quizId": "q1066_glass_skybridge", "tag": "クイズ：渡り廊下と通路" } ],
     "scene1068": [ { "id": "qz_1068_curved_glass_hall", "pitch": 30.2, "yaw": -57.3, "quizId": "q1068_curved_glass_hall", "tag": "クイズ：ガラス棟と並木" } ],
     "scene1069": [ { "id": "qz_1069_winter_trees_fork", "pitch": 13.8, "yaw": 4.4, "quizId": "q1069_winter_trees_fork", "tag": "クイズ：落葉樹と園路" } ],
@@ -1756,23 +1828,75 @@
       ...summary.rows.flatMap((r) => [`${r.name}_正解`, `${r.name}_解答`, `${r.name}_正答率(%)`])
     ];
     const values = [
-      sessionMode,
-      randomFirstScene,
+      summary.mode || sessionMode,
+      summary.startScene || randomFirstScene,
       summary.elapsedSec,
       summary.elapsedFormatted,
       summary.totalCorrect,
       summary.totalAttempts,
       summary.totalRate,
-      glossaryTapCount,
+      summary.glossaryTapCount ?? glossaryTapCount,
       ...summary.rows.flatMap((r) => [r.correct, r.attempts, r.rate])
     ];
     return `${headers.join('\t')}\n${values.join('\t')}`;
   }
 
-  function showResultModal() {
-    const summary = computeResultSummary();
-    const { rows, weakGenres } = summary;
+  // ==========================================
+  // 履歴の保存・読込・CSV出力・モーダル制御
+  // ==========================================
+  function loadHistoryRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
 
+  function saveHistoryRecord(summary) {
+    const records = loadHistoryRecords();
+    const record = {
+      id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      savedAt: new Date().toLocaleString('ja-JP'),
+      mode: sessionMode,
+      startScene: randomFirstScene,
+      elapsedSec: summary.elapsedSec,
+      elapsedFormatted: summary.elapsedFormatted,
+      totalCorrect: summary.totalCorrect,
+      totalAttempts: summary.totalAttempts,
+      totalRate: summary.totalRate,
+      glossaryTapCount,
+      rows: summary.rows,
+      weakGenres: summary.weakGenres
+    };
+    records.unshift(record);
+    try {
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(records.slice(0, 100)));
+    } catch (e) {
+      console.warn('履歴の保存に失敗しました:', e);
+    }
+    return record;
+  }
+
+  function buildHistoryCsv(records) {
+    const headers = [
+      '保存日時', 'モード', '開始シーン', '所要時間(秒)', '所要時間(mm:ss)',
+      '正解数', '解答数', '正答率(%)', '用語タップ数', '苦手分野'
+    ];
+    const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [headers.map(escapeCsv).join(',')];
+    records.forEach((r) => {
+      const weak = (r.weakGenres || []).map((w) => `${w.name}(${w.rate}%)`).join(' / ');
+      lines.push([
+        r.savedAt, r.mode, r.startScene, r.elapsedSec, r.elapsedFormatted,
+        r.totalCorrect, r.totalAttempts, r.totalRate, r.glossaryTapCount, weak
+      ].map(escapeCsv).join(','));
+    });
+    return '\uFEFF' + lines.join('\n');
+  }
+
+  function ensureResultModalBackdrop() {
     let backdrop = document.getElementById('resultModalBackdrop');
     if (!backdrop) {
       backdrop = document.createElement('div');
@@ -1791,8 +1915,16 @@
       backdrop.querySelector('#resultCloseBtn').addEventListener('click', () => {
         backdrop.classList.remove('open');
       });
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
     }
+    return backdrop;
+  }
 
+  function renderResultContent(bodyEl, summary, savedAtText = null) {
+    const rows = summary.rows || [];
+    const weakGenres = summary.weakGenres || [];
     const weakHtml =
       weakGenres.length > 0
         ? `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.18);border-left:4px solid #ef4444;font-size:13.5px;line-height:1.6;">
@@ -1803,27 +1935,22 @@
              <strong style="color:#6ee7b7;">全区分100%クリア！</strong> 苦手な分野はありません。
            </div>`;
 
-    const tableRows = rows
-      .map(
-        (r) => `
-        <tr>
-          <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.1);">${r.name}</td>
-          <td style="padding:8px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1);">${r.correct} / ${r.attempts}</td>
-          <td style="padding:8px 6px;text-align:right;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.1);color:${r.rate < 60 ? '#f87171' : r.rate === 100 ? '#34d399' : '#facc15'};">${r.rate}%</td>
-        </tr>`
-      )
-      .join('');
+    const tableRows = rows.map((r) => `
+      <tr>
+        <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.1);">${r.name}</td>
+        <td style="padding:8px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1);">${r.correct} / ${r.attempts}</td>
+        <td style="padding:8px 6px;text-align:right;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.1);color:${r.rate < 60 ? '#f87171' : r.rate === 100 ? '#34d399' : '#facc15'};">${r.rate}%</td>
+      </tr>`).join('');
 
-    const bodyEl = backdrop.querySelector('#resultModalBody');
     bodyEl.innerHTML = `
-      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">
-        各区分で${TARGET_PER_GENRE}問ずつ正解しました！お疲れさまでした。
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">
+        ${savedAtText ? `保存日時：${savedAtText}` : `各区分で${TARGET_PER_GENRE}問ずつ正解しました！履歴に自動保存済みです。`}
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;font-size:12.5px;background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;">
-        <div>モード：<strong>${sessionMode}</strong></div>
+        <div>モード：<strong>${summary.mode || sessionMode}</strong></div>
         <div>所要時間：<strong>${summary.elapsedFormatted}（${summary.elapsedSec}秒）</strong></div>
         <div>全体正答率：<strong>${summary.totalRate}%（${summary.totalCorrect}/${summary.totalAttempts}）</strong></div>
-        <div>用語解説タップ：<strong>${glossaryTapCount}回</strong></div>
+        <div>用語解説タップ：<strong>${summary.glossaryTapCount ?? glossaryTapCount}回</strong></div>
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
         <thead>
@@ -1836,11 +1963,17 @@
         <tbody>${tableRows}</tbody>
       </table>
       ${weakHtml}
-      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">
+        <button id="openHistoryFromResultBtn" type="button" class="btn btn-history">履歴を見る</button>
         <button id="copyMetricsBtn" type="button" class="btn btn-copy-metrics">計測データをコピー（TSV）</button>
         <button type="button" class="btn btn-save visible" onclick="location.reload()">もう一度最初から体験する</button>
       </div>
     `;
+
+    bodyEl.querySelector('#openHistoryFromResultBtn').addEventListener('click', () => {
+      document.getElementById('resultModalBackdrop').classList.remove('open');
+      openHistoryModal();
+    });
 
     bodyEl.querySelector('#copyMetricsBtn').addEventListener('click', (e) => {
       const btn = e.currentTarget;
@@ -1853,10 +1986,92 @@
         prompt('以下をコピーしてください（Ctrl+C）', tsv);
       });
     });
+  }
+
+  function showResultModal() {
+    const summary = computeResultSummary();
+    if (!lastSavedResultId) {
+      const rec = saveHistoryRecord(summary);
+      lastSavedResultId = rec.id;
+    }
+
+    const backdrop = ensureResultModalBackdrop();
+    renderResultContent(backdrop.querySelector('#resultModalBody'), {
+      ...summary,
+      mode: sessionMode,
+      startScene: randomFirstScene,
+      glossaryTapCount
+    });
 
     closeQuizModal();
     backdrop.classList.add('open');
   }
+
+  function openHistoryModal() {
+    const backdrop = document.getElementById('historyModalBackdrop');
+    const listEl = document.getElementById('historyList');
+    const countEl = document.getElementById('historyCountLabel');
+    const records = loadHistoryRecords();
+
+    countEl.textContent = `${records.length}件保存（ブラウザ内）`;
+    listEl.innerHTML = '';
+
+    if (records.length === 0) {
+      listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">まだ保存された結果はありません。各区分3問正解すると自動で保存されます。</div>';
+    } else {
+      records.forEach((rec) => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.innerHTML = `
+          <div>
+            <div style="font-size:13.5px;font-weight:700;">${rec.savedAt} ｜ ${rec.mode} ｜ 正答率 ${rec.totalRate}%</div>
+            <div class="history-meta">時間 ${rec.elapsedFormatted} / 正解 ${rec.totalCorrect}問 / 用語タップ ${rec.glossaryTapCount}回</div>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="btn btn-sub visible del-rec-btn">削除</button>
+          </div>
+        `;
+        row.addEventListener('click', () => {
+          backdrop.classList.remove('open');
+          const resBackdrop = ensureResultModalBackdrop();
+          renderResultContent(resBackdrop.querySelector('#resultModalBody'), rec, rec.savedAt);
+          resBackdrop.classList.add('open');
+        });
+        row.querySelector('.del-rec-btn').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const next = loadHistoryRecords().filter((item) => item.id !== rec.id);
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(next));
+          openHistoryModal();
+        });
+        listEl.appendChild(row);
+      });
+    }
+    backdrop.classList.add('open');
+  }
+
+  document.getElementById('openHistoryBtn').addEventListener('click', openHistoryModal);
+  document.getElementById('historyCloseBtn').addEventListener('click', () => {
+    document.getElementById('historyModalBackdrop').classList.remove('open');
+  });
+  document.getElementById('historyModalBackdrop').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+  document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
+    const records = loadHistoryRecords();
+    if (records.length === 0) return alert('出力できる履歴がありません。');
+    const blob = new Blob([buildHistoryCsv(records)], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `decarbon_quiz_history_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    if (!confirm('保存されている体験履歴をすべて削除しますか？')) return;
+    localStorage.removeItem(STORAGE_HISTORY_KEY);
+    openHistoryModal();
+  });
 
   function syncSolvedQuizVisibility() {
     document.querySelectorAll('.quiz-hotspot:not(.ghost)').forEach((el) => {
@@ -2296,7 +2511,7 @@
   });
 
   resetBtn.addEventListener('click', () => {
-    if (!confirm('保存した位置とクイズの正解状態を初期状態に戻しますか？')) return;
+    if (!confirm('保存した配置とクイズ進捗を初期状態に戻しますか？（体験履歴は保持されます）')) return;
     localStorage.removeItem(STORAGE_SCENES_KEY);
     localStorage.removeItem(STORAGE_QUIZ_KEY);
     location.reload();
@@ -2669,7 +2884,6 @@
     interactables.push(closeMesh);
 
     const answered = Boolean(activeVrQuizResult);
-
     const allQuizText = quiz.question + ' ' + quiz.choices.map((c) => c.text).join(' ');
     const terms = findGlossaryTerms(allQuizText).slice(0, 3);
 
@@ -2796,6 +3010,7 @@
 
     const summary = computeResultSummary();
     const { rows, weakGenres } = summary;
+    const savedCount = loadHistoryRecords().length;
     resultPanelGroup.visible = true;
 
     const forward = new THREE.Vector3(0, 0, -2.5);
@@ -2814,7 +3029,7 @@
 
       ctx.fillStyle = '#6ee7b7';
       ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('体験終了｜結果・計測レポート', 44, 62);
+      ctx.fillText(`体験終了｜結果・計測レポート（履歴 ${savedCount}件保存済）`, 44, 62);
 
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 22px sans-serif';
